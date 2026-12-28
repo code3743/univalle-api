@@ -1,0 +1,91 @@
+---
+import { faq } from "../../data/faq";
+---
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap narrow">
+    <p class="eyebrow">Preguntas frecuentes</p>
+    <h2 id="faq-title" class="h-section">¿Dudas? Normal.</h2>
+    <div class="list">
+      {faq.map((item) => (
+        <details>
+          <summary>{item.q}<i aria-hidden="true"></i></summary>
+          <div class="answer">
+            <p>{item.a}</p>
+            {item.link && <p><a href={item.link.href}>{item.link.label}</a></p>}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .narrow {
+    max-width: 56rem;
+  }
+  .list {
+    margin-top: 3rem;
+    border-top: 2px solid var(--ink);
+    interpolate-size: allow-keywords;
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.4rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover {
+    color: var(--red-deep);
+  }
+  i {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background:
+      linear-gradient(currentColor, currentColor) center / 14px 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 14px no-repeat,
+      #f1e8e0;
+    transition: rotate 0.25s;
+  }
+  [open] i {
+    rotate: 45deg;
+  }
+  .answer {
+    padding-bottom: 1.5rem;
+    color: var(--muted);
+    max-width: 44rem;
+    line-height: 1.7;
+  }
+  a {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: var(--red-deep);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 0.3s, content-visibility 0.3s allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+</style>

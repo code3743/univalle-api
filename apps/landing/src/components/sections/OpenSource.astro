@@ -1,0 +1,165 @@
+---
+import { site } from "../../config/site";
+
+const values = [
+  { title: "Transparencia", text: "Puedes leer exactamente qué hace la app con tu usuario y tu contraseña." },
+  { title: "Colaboración", text: "Los cambios se discuten en issues y entran por pull request." },
+  { title: "Aprendizaje", text: "Un proyecto real para practicar Flutter, arquitectura limpia y pruebas." },
+  { title: "Innovación abierta", text: "Las ideas de la comunidad definen lo que sigue." },
+];
+
+const ways = [
+  { title: "Reportar un error", text: "Cuéntanos qué falló y cómo repetirlo.", href: site.links.bug },
+  { title: "Proponer una función", text: "¿Qué te haría la U más fácil?", href: site.links.proposal },
+  { title: "Mejorar la documentación", text: "Una explicación más clara también suma.", href: site.links.docsIssue },
+  { title: "Hacer una pregunta", text: "Antes de empezar, resuelve dudas.", href: site.links.question },
+];
+---
+
+<section class="section" id="open-source" aria-labelledby="oss-title">
+  <div class="wrap">
+    <p class="eyebrow">Open Source · Construida en comunidad</p>
+    <h2 id="oss-title" class="big reveal">El proyecto también puede ser <span>tuyo.</span></h2>
+    <p class="lead">Explora el código, propón ideas y construyamos juntos. La app móvil es software libre bajo licencia MIT.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href={site.links.appRepo} target="_blank" rel="noopener">Ir al repositorio</a>
+      <a class="btn btn-ghost" href={site.links.contributing} target="_blank" rel="noopener">Cómo contribuir</a>
+    </div>
+
+    <ul class="values">
+      {values.map((v) => (
+        <li class="reveal"><h3>{v.title}</h3><p>{v.text}</p></li>
+      ))}
+    </ul>
+
+    <div class="split">
+      <div class="terminal">
+        <p>Empieza en tu máquina</p>
+        <pre tabindex="0"><code>git clone {site.links.appRepo}.git
+cd univalle_app
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter run --dart-define=API_BASE_URL=https://tu-backend/api</code></pre>
+        <p class="note">Requiere Flutter 3.47.3 (stable). Los títulos de los PR siguen Conventional Commits.</p>
+      </div>
+      <ul class="ways">
+        {ways.map((w) => (
+          <li>
+            <a href={w.href} target="_blank" rel="noopener">
+              <strong>{w.title}</strong><span>{w.text}</span><i aria-hidden="true">↗</i>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="meta">
+      <a href={site.links.readme}>Documentación técnica</a>
+      <a href={site.links.codeOfConduct}>Código de conducta</a>
+      <a href="/licencia">Licencia MIT</a>
+      <a href={site.links.quality}>Calidad en SonarCloud</a>
+      <a href={site.links.contributors}>Quiénes han contribuido</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .big {
+    font-size: clamp(3rem, 9vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    max-width: 60rem;
+    margin-bottom: 1.5rem;
+  }
+  .big span {
+    color: var(--red);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0 2rem;
+    margin-top: 4rem;
+  }
+  .values li {
+    border-top: 2px solid var(--ink);
+    padding-block: 1.25rem 2rem;
+  }
+  h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .values p {
+    color: var(--muted);
+  }
+  .split {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .terminal {
+    background: var(--ink);
+    color: #f7efe8;
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  pre {
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 2;
+    margin-block: 1rem;
+    color: #ffb4ae;
+  }
+  .note {
+    font-size: 0.82rem;
+    color: #cbbfc0;
+  }
+  .ways a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 1.1rem 1.5rem;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    margin-bottom: 0.75rem;
+    transition: background-color 0.2s, translate 0.2s;
+  }
+  .ways a:hover {
+    background: #ffe9e6;
+    translate: 4px 0;
+  }
+  .ways span {
+    grid-column: 1;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .ways i {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-style: normal;
+    font-size: 1.25rem;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    margin-top: 1.5rem;
+    font-size: 0.92rem;
+  }
+  .meta a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding-block: 0.4rem;
+  }
+  @media (min-width: 62rem) {
+    .split {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,206 @@
+---
+import { Image } from "astro:assets";
+import PhoneMockup from "../PhoneMockup.astro";
+import StoreButton from "../StoreButton.astro";
+import mascot from "../../assets/mascot.png";
+import home from "../../assets/screens/home.png";
+import grades from "../../assets/screens/grades.png";
+import card from "../../assets/screens/card.png";
+import { site } from "../../config/site";
+---
+
+<section class="hero">
+  <div class="wrap grid-hero">
+    <div class="copy">
+      
+      <h1>
+        La U <em>cabe</em> en tu bolsillo.
+      </h1>
+      <p class="lead">
+        Notas, horario, carné, restaurante y biblioteca de Univalle en una sola app. Sin saltar entre seis
+        plataformas ni pelear con formularios.
+      </p>
+      <div class="actions">
+        <StoreButton />
+        <a class="btn btn-ghost" href={site.links.appRepo} target="_blank" rel="noopener">Ver el código</a>
+      </div>
+      <p class="fine">Hecha por estudiantes. Entras con tu usuario de SIRA.</p>
+    </div>
+
+    <div class="stage">
+      <div class="shape" aria-hidden="true"></div>
+      <PhoneMockup screen={card} alt="Carné estudiantil digital con código QR y de barras" class="p left" eager />
+      <PhoneMockup screen={grades} alt="Calificaciones por semestre con promedio y créditos" class="p right" eager />
+      <PhoneMockup screen={home} alt="Pantalla de inicio con programa, promedio, créditos y accesos rápidos" class="p center" eager />
+      <Image src={mascot} alt="" width={190} height={190} class="mascot" />
+      <p class="sticker s1" aria-hidden="true">Promedio <strong>4.30</strong></p>
+      <p class="sticker s2" aria-hidden="true">Próxima clase <strong>Aula 204</strong></p>
+    </div>
+  </div>
+  <p class="wrap demo">Capturas generadas con el código de la app y datos de demostración.</p>
+</section>
+
+<style>
+  .hero {
+    margin-top: -5rem;
+    padding-top: 8rem;
+    background:
+      radial-gradient(circle at 1px 1px, rgb(25 17 18 / 0.11) 1px, transparent 0) 0 0 / 24px 24px,
+      var(--paper);
+  }
+  .grid-hero {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .pill span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  h1 {
+    font-size: clamp(3.4rem, 9.4vw, 7.6rem);
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    font-weight: 800;
+    margin-block: 1.5rem;
+  }
+  em {
+    font-style: normal;
+    color: #fff;
+    background: var(--red);
+    display: inline-block;
+    padding: 0 0.18em 0.06em;
+    rotate: -2deg;
+    border-radius: 0.18em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .fine {
+    margin-top: 1.25rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .stage {
+    position: relative;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    aspect-ratio: 1 / 1.14;
+    container-type: inline-size;
+  }
+  .shape {
+    position: absolute;
+    inset: 9% 3% 3%;
+    background: var(--red);
+    border-radius: 45% 45% 12% 45% / 40% 40% 12% 40%;
+    rotate: -4deg;
+  }
+  .stage :global(.p) {
+    position: absolute;
+    width: 46%;
+  }
+  .stage :global(.center) {
+    left: 27%;
+    top: 0;
+    z-index: 2;
+  }
+  .stage :global(.left) {
+    left: 0;
+    top: 17%;
+    width: 39%;
+    rotate: -9deg;
+  }
+  .stage :global(.right) {
+    right: 0;
+    top: 14%;
+    width: 39%;
+    rotate: 9deg;
+  }
+  .stage :global(.mascot) {
+    position: absolute;
+    z-index: 3;
+    width: 31%;
+    height: auto;
+    right: -3%;
+    bottom: -3%;
+    filter: drop-shadow(0 12px 14px rgb(40 6 8 / 0.35));
+  }
+  .sticker {
+    position: absolute;
+    z-index: 4;
+    background: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 4cqi;
+    padding: 2cqi 3cqi;
+    font-size: clamp(0.65rem, 2.6cqi, 0.85rem);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .sticker strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.6em;
+  }
+  .s1 {
+    left: -1%;
+    top: 7%;
+    rotate: -5deg;
+  }
+  .s2 {
+    left: 4%;
+    bottom: 5%;
+    rotate: 4deg;
+  }
+  .demo {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding-block: 2.5rem 1.5rem;
+  }
+  @media (min-width: 62rem) {
+    .grid-hero {
+      grid-template-columns: 1.02fr 1fr;
+      min-height: min(46rem, calc(100svh - 8rem));
+    }
+  }
+  /* Entrances run once and stay under five seconds. */
+  @media (prefers-reduced-motion: no-preference) {
+    .copy > * {
+      animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+    .copy > :nth-child(3) { animation-delay: 0.08s; }
+    .copy > :nth-child(4) { animation-delay: 0.16s; }
+    .stage :global(.p),
+    .stage :global(.mascot),
+    .sticker {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+    .stage :global(.left) { animation-delay: 0.15s; }
+    .stage :global(.right) { animation-delay: 0.25s; }
+    .stage :global(.mascot) { animation-delay: 0.45s; }
+    .s1 { animation-delay: 0.6s; }
+    .s2 { animation-delay: 0.75s; }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 2.5rem;
+    }
+  }
+</style>

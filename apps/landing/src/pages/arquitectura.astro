@@ -1,0 +1,187 @@
+---
+import DocLayout from "../layouts/DocLayout.astro";
+import { layers, requestFlow, stack, systems } from "../data/architecture";
+import { site } from "../config/site";
+
+const toc = [
+  ["vision", "Visión general"],
+  ["diagrama", "Diagrama"],
+  ["capas", "Capas"],
+  ["flujo", "Flujo de una petición"],
+  ["integraciones", "Integraciones"],
+  ["config", "Configuración remota"],
+  ["stack", "Tecnologías"],
+  ["estructura", "Organización"],
+  ["futuro", "Hacia dónde va"],
+  ["docs", "Documentación original"],
+].map(([id, label]) => ({ id, label }));
+
+const tree = `lib/
+├── core/            constantes, errores, red, router, sesión,
+│                    almacenamiento, tema, widgets compartidos
+└── features/
+    ├── auth/              login, logout, recuperar contraseña
+    ├── profile/           datos del estudiante y foto
+    ├── home/              inicio y accesos directos
+    ├── student_grades/    notas y promedio
+    ├── student_tabulate/  tabulado
+    ├── resolution/        currículo
+    ├── schedule/          horario
+    ├── teaching_rating/   evaluación docente
+    ├── digital_card/      carné digital
+    ├── news/              noticias
+    ├── restaurant/        tiquetes y menú
+    ├── library/           cuenta de biblioteca
+    └── remote_config/     módulos, actualizaciones, anuncios`;
+---
+
+<DocLayout
+  title="Arquitectura — Univalle App"
+  heading="Cómo está construida"
+  description="Arquitectura de Univalle App: Flutter, Riverpod, MVVM + Clean Architecture y conexión directa con los sistemas de la universidad."
+  kicker="Documentación"
+  intro="Una app Flutter que conversa con varios sistemas universitarios y les da un solo idioma."
+  toc={toc}
+>
+  <h2 id="vision">Visión general</h2>
+  <p>
+    El proyecto sigue <strong>MVVM + Clean Architecture</strong> organizado por funcionalidad. No hay un backend
+    intermedio para los datos de la universidad: cada funcionalidad negocia su propia sesión contra el sistema que le
+    corresponde.
+  </p>
+
+  <h2 id="diagrama">Diagrama de arquitectura</h2>
+  <figure class="diagram" aria-labelledby="cap-diagrama">
+    <div class="node admin">Panel de administración</div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="node api">univalle-api + PostgreSQL</div>
+    <div class="down" aria-hidden="true">↕ configuración</div>
+    <div class="node app">Univalle App (Flutter)</div>
+    <div class="down" aria-hidden="true">↕ HTTPS, una sesión por sistema</div>
+    <ul>{systems.map((s) => <li class:list={{ third: s.thirdParty }}>{s.name}</li>)}</ul>
+    <figcaption id="cap-diagrama">
+      Componentes de la plataforma. El borde punteado marca un proveedor externo a la universidad.
+    </figcaption>
+  </figure>
+
+  <h2 id="capas">Componentes: las tres capas</h2>
+  {layers.map((layer) => (
+    <>
+      <h3>{layer.name}: {layer.role.toLowerCase()}</h3>
+      <p>{layer.parts.join(" · ")}</p>
+    </>
+  ))}
+  <ul>
+    <li>Las vistas usan ViewModels, estos llaman casos de uso y los casos de uso dependen de una interfaz de repositorio que la capa de datos implementa.</li>
+    <li>El dominio no conoce HTTP ni HTML: solo la capa de datos sabe que la información se obtiene por scraping.</li>
+    <li>La interfaz nunca recibe una excepción cruda, sino un mensaje listo para mostrar.</li>
+    <li>Las reglas se verifican con una prueba automática (<code>test/architecture_test.dart</code>).</li>
+  </ul>
+
+  <h2 id="flujo">Flujo de una petición</h2>
+  <ol>
+    {requestFlow.map((step) => <li><strong>{step.who}:</strong> {step.what}.</li>)}
+  </ol>
+
+  <h2 id="integraciones">Integraciones</h2>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Sistema</th><th scope="col">Entrega</th><th scope="col">La app envía</th><th scope="col">Formato</th></tr></thead>
+      <tbody>
+        {systems.map((s) => (
+          <tr>
+            <td><strong>{s.name}</strong><br /><code>{s.host}</code></td>
+            <td>{s.gives}</td>
+            <td>{s.sends}</td>
+            <td>{s.format}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Varias respuestas HTML llegan en Latin-1 y requieren un parsing posicional. Algunos subdominios no envían el
+    certificado intermedio, así que la app incluye la cadena DigiCert necesaria para validarlos.
+  </p>
+
+  <h2 id="config">Configuración remota</h2>
+  <p>
+    <a href={site.links.platformRepo}>univalle-api</a> (Express, Prisma y PostgreSQL) es el único backend propio.
+    Entrega módulos habilitados, versión mínima, mantenimiento, banner de bienvenida y anuncios, y se administra
+    desde un panel en React. Si no responde, la app sigue funcionando con sus valores locales.
+  </p>
+
+  <h2 id="stack">Tecnologías</h2>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <tbody>
+        {stack.map((row) => <tr><th scope="row">{row.group}</th><td>{row.items.join(", ")}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="estructura">Organización del proyecto</h2>
+  <pre tabindex="0"><code>{tree}</code></pre>
+  <p>Cada funcionalidad repite las capas <code>domain</code>, <code>data</code> y <code>presentation</code>, más <code>di</code> para conectar las dependencias.</p>
+
+  <h2 id="futuro">Hacia dónde va</h2>
+  <p>
+    El equipo evalúa depender menos del scraping en cada dispositivo, por mantenimiento y por seguridad. Es una idea
+    en estudio, no una decisión tomada.
+  </p>
+
+  <h2 id="docs">Documentación original</h2>
+  <ul>
+    <li><a href={site.links.readme}>README con los diagramas originales</a></li>
+    <li><a href={site.links.contributing}>Guía de contribución</a></li>
+    <li><a href={`${site.links.platformRepo}/blob/main/apps/api/README.md`}>Documentación del backend</a></li>
+  </ul>
+</DocLayout>
+
+<style>
+  .diagram {
+    text-align: center;
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 4vw, 2rem);
+    margin-bottom: 1.5rem;
+  }
+  .node {
+    border-radius: 16px;
+    padding: 0.9rem;
+    font-weight: 620;
+    background: #33272a;
+    max-width: 22rem;
+    margin-inline: auto;
+  }
+  .app {
+    background: var(--red-deep);
+  }
+  .down {
+    color: #cbbfc0;
+    font-size: 0.85rem;
+    padding-block: 0.4rem;
+  }
+  .diagram ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+  }
+  .diagram li {
+    border: 1px solid #6a5759;
+    border-radius: 12px;
+    padding: 0.6rem;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .diagram li.third {
+    border: 2px dashed #ffe58a;
+  }
+  figcaption {
+    font-size: 0.8rem;
+    color: #cbbfc0;
+  }
+</style>

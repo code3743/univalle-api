@@ -1,0 +1,99 @@
+---
+import DocLayout from "../layouts/DocLayout.astro";
+import { legal, site } from "../config/site";
+
+const toc = [
+  ["aceptacion", "Aceptación"],
+  ["servicio", "Qué es el servicio"],
+  ["cuenta", "Tu cuenta"],
+  ["uso", "Uso permitido"],
+  ["informacion", "Exactitud de la información"],
+  ["pagos", "Restaurante y pagos"],
+  ["disponibilidad", "Disponibilidad"],
+  ["propiedad", "Código y marcas"],
+  ["responsabilidad", "Responsabilidad"],
+  ["ley", "Ley aplicable y contacto"],
+].map(([id, label]) => ({ id, label }));
+---
+
+<DocLayout
+  title="Términos y condiciones — Univalle App"
+  heading="Términos y condiciones de uso"
+  description="Condiciones de uso de Univalle App: alcance del servicio, responsabilidades y limitaciones."
+  kicker="Legal"
+  intro="Las reglas para usar la app, escritas según cómo funciona realmente."
+  updated={{ label: legal.updatedAt, iso: legal.updatedAtIso }}
+  toc={toc}
+>
+  <h2 id="aceptacion">Aceptación</h2>
+  <p>
+    Al instalar o usar Univalle App aceptas estos términos y la <a href="/privacidad">política de privacidad</a>.
+    Si no estás de acuerdo, no uses la aplicación.
+  </p>
+
+  <h2 id="servicio">Qué es el servicio</h2>
+  <div class="note">
+    <p>
+      Univalle App es una aplicación <strong>no oficial</strong>, gratuita y de código abierto. No está afiliada,
+      respaldada ni desarrollada por la Universidad del Valle.
+    </p>
+  </div>
+  <p>
+    Es una interfaz que consulta, desde tu teléfono, sistemas operados por la universidad y por terceros. No
+    reemplaza esos sistemas ni los trámites oficiales.
+  </p>
+
+  <h2 id="cuenta">Tu cuenta</h2>
+  <ul>
+    <li>Usas tu usuario y contraseña de SIRA. El proyecto no crea cuentas.</li>
+    <li>Solo puedes ingresar con credenciales propias.</li>
+    <li>Eres responsable de la seguridad de tu teléfono y de cerrar sesión si lo compartes.</li>
+    <li>Las condiciones que la universidad imponga al uso de tus credenciales siguen vigentes.</li>
+  </ul>
+
+  <h2 id="uso">Uso permitido</h2>
+  <p>No puedes usar la app para acceder a información de otras personas, sobrecargar o vulnerar los sistemas a los que se conecta, suplantar identidades ni presentar el carné digital de otra persona.</p>
+
+  <h2 id="informacion">Exactitud de la información</h2>
+  <p>
+    La app lee la información desde páginas de la universidad. Un cambio en esas páginas puede causar datos
+    incompletos, desactualizados o errores. <strong>Ante cualquier diferencia, vale la fuente oficial.</strong>
+    Verifica en ella fechas, notas, multas y pagos antes de tomar decisiones.
+  </p>
+  <p>El carné digital es una función de la app. Su aceptación como identificación depende de la universidad y de quien lo verifique.</p>
+
+  <h2 id="pagos">Restaurante y pagos</h2>
+  <p>
+    La app no recauda dinero ni procesa pagos. Al comprar almuerzos te entrega un enlace para completar el pago en el
+    sitio oficial, bajo sus condiciones. Los reclamos sobre pagos, tiquetes, préstamos o multas se presentan ante la
+    dependencia correspondiente.
+  </p>
+
+  <h2 id="disponibilidad">Disponibilidad y cambios</h2>
+  <p>
+    El servicio se ofrece sin garantía de disponibilidad. Algunas funciones están en pruebas. El proyecto puede
+    modificar, desactivar o retirar funciones, activar un modo de mantenimiento o exigir actualizar a una versión
+    más reciente. Los sistemas de la universidad también pueden dejar de responder.
+  </p>
+
+  <h2 id="propiedad">Código y marcas</h2>
+  <p>
+    El código de la app móvil se distribuye bajo la <a href="/licencia">licencia MIT</a>. Esa licencia no otorga
+    derechos sobre el nombre, el logotipo, la mascota u otros signos de la Universidad del Valle, ni sobre los
+    contenidos que provienen de sus sistemas.
+  </p>
+
+  <h2 id="responsabilidad">Responsabilidad</h2>
+  <p>
+    La app se entrega “tal cual”. En la medida en que la ley lo permita, el responsable y los colaboradores no
+    responden por daños derivados de su uso, de la indisponibilidad de sistemas de terceros o de errores en la
+    información que estos entregan. Nada de esto limita los derechos que la ley colombiana reconoce como
+    irrenunciables.
+  </p>
+
+  <h2 id="ley">Ley aplicable y contacto</h2>
+  <p>
+    Estos términos se rigen por las leyes de la República de Colombia. Podemos actualizarlos y publicaremos la nueva
+    fecha en esta página. Contacto: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+  </p>
+</DocLayout>

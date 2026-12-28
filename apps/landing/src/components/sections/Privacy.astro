@@ -1,0 +1,96 @@
+---
+import { site } from "../../config/site";
+
+const facts = [
+  { title: "Tu contraseña se guarda en tu teléfono", text: "Para mantener la sesión, en el almacenamiento privado de la app. No agregamos un cifrado propio. Al cerrar sesión se borra." },
+  { title: "No hay base de datos de estudiantes", text: "El backend del proyecto solo guarda configuración, anuncios y cuentas de administración." },
+  { title: "Un solo permiso: Internet", text: "La app publicada no pide ubicación, cámara, contactos ni micrófono." },
+  { title: "Sin anuncios ni analítica", text: "No incluye SDK de publicidad, rastreo ni reporte de fallos." },
+  { title: "Hay terceros, y te decimos cuáles", text: "U-Planner recibe tu usuario y contraseña para traer tu foto. La tipografía se descarga de Google Fonts." },
+];
+---
+
+<section class="section privacy" id="privacidad" aria-labelledby="privacy-title">
+  <div class="wrap layout">
+    <div class="intro">
+      <p class="eyebrow">Privacidad y transparencia</p>
+      <h2 id="privacy-title" class="h-section">Claro y sin letra pequeña.</h2>
+      <p class="lead">Lo que encontramos al revisar el código, dicho como es.</p>
+      <div class="links">
+        <a class="btn btn-primary" href="/privacidad">Política de privacidad</a>
+        <a href="/terminos">Términos de uso</a>
+        <a href="/licencia">Licencia</a>
+        <a href={`mailto:${site.contactEmail}`}>Contacto</a>
+      </div>
+    </div>
+    <ul>
+      {facts.map((f, i) => (
+        <li class="reveal">
+          <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+          <div><h3>{f.title}</h3><p>{f.text}</p></div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .privacy {
+    background: #fff;
+    border-block: 1px solid var(--line);
+  }
+  .layout {
+    display: grid;
+    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lead {
+    margin-top: 1.25rem;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2rem;
+  }
+  .links a:not(.btn) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    padding-block: 0.6rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    gap: 1rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  li:first-child {
+    padding-top: 0;
+  }
+  li > span {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--red-deep);
+    line-height: 1.2;
+  }
+  h3 {
+    font-size: 1.45rem;
+    margin-bottom: 0.4rem;
+  }
+  li p {
+    color: var(--muted);
+  }
+  @media (min-width: 62rem) {
+    .layout {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6rem;
+    }
+    .intro {
+      position: sticky;
+      top: 7rem;
+      align-self: start;
+    }
+  }
+</style>

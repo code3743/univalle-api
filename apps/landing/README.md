@@ -2,72 +2,56 @@
 
 > Parte del monorepo [univalle-platform](../../README.md). Este README cubre solo `apps/landing`.
 
-Landing pública de [Univalle App](https://github.com/code3743/univalle_app): presenta la app (qué es, su objetivo, funcionalidades) y aloja su **política de privacidad y tratamiento de datos** (`/privacidad`).
+Sitio público de [Univalle App](https://github.com/code3743/univalle_app). Astro 7 (estático) + Tailwind CSS 4 + TypeScript.
 
-## Stack
+## Rutas
 
-- **Framework**: Astro 7 (sitio estático, sin server-side)
-- **Estilos**: Tailwind CSS 4 (vía `@tailwindcss/vite`, sin integración `@astrojs/tailwind`)
-- **Fuente**: Geist Variable (`@fontsource-variable/geist`), igual que `apps/admin`
+| Ruta | Contenido |
+|---|---|
+| `/` | Landing |
+| `/arquitectura` | Documentación técnica resumida |
+| `/privacidad` | Política de privacidad (**enlazada desde Google Play: no cambiar la URL**) |
+| `/terminos` | Términos y condiciones |
+| `/licencia` | Licencia MIT de la app |
+| `/sitemap.xml`, `/robots.txt` | SEO |
 
 ## Estructura
 
 ```
+site.config.mjs        dominio público (o variable SITE_URL al compilar)
 src/
-├── assets/       # Logo y otros assets procesados por Astro
-├── components/   # Header, Footer, StoreBadges
-├── layouts/      # Layout base (head, header, footer)
+├── config/site.ts     enlaces, contacto, navegación y datos legales
+├── data/              funciones, sistemas/arquitectura y preguntas frecuentes
+├── components/        piezas compartidas; sections/ = secciones de la landing
+├── layouts/           Layout (SEO) y DocLayout (páginas de texto)
 ├── pages/
-│   ├── index.astro        # Home
-│   └── privacidad.astro   # Política de privacidad y tratamiento de datos
-└── styles/
-    └── global.css  # Import de Tailwind + tokens de tema (color de marca, fuente)
+└── assets/            logo, mascota, iconos y capturas
 ```
 
-## Variables de entorno
+## Desarrollo
 
 ```bash
-cp .env.example .env   # configura PUBLIC_API_URL
+pnpm dev:landing      # desde la raíz del monorepo
+pnpm build:landing    # genera apps/landing/dist
 ```
 
-| Variable | Descripción |
+Variables opcionales:
+
+| Variable | Uso |
 |---|---|
-| `PUBLIC_API_URL` | Base URL pública de `apps/api` (ej. `http://localhost:3000/api`). El prefijo `PUBLIC_` la expone a Astro y al bundle de cliente. La usa `StoreBadges` para consultar `GET /app/config?platform=android\|ios` en el navegador. |
+| `PUBLIC_API_URL` | Si se define, el navegador consulta `GET /app/config` para actualizar el enlace de Google Play o mostrar App Store. Sin ella, se usa el enlace fijo de `src/config/site.ts`. |
+| `SITE_URL` | Dominio para canonical, Open Graph, sitemap y robots. |
 
-## Desarrollo local
+## Antes de publicar
 
-Desde la raíz del monorepo (`pnpm install` instala las dependencias de todos los `apps/*`):
+Completa los campos `null` de `legal` en `src/config/site.ts`; mientras tanto, las páginas legales muestran marcadores «Por completar».
 
-```bash
-pnpm dev:landing   # http://localhost:4321
-```
+## Capturas
 
-O bien, parado dentro de `apps/landing`:
+Las de `src/assets/screens/` son las vistas reales de la app renderizadas con `flutter test` y **datos ficticios**. Para reemplazarlas por capturas de un dispositivo, conserva los nombres (relación 412 × 876, sin barra de estado).
 
-```bash
-pnpm dev
-```
+## Al cambiar la app
 
-### Scripts disponibles
+Si cambia el tratamiento de datos (nueva integración, permiso o analítica), actualiza `privacidad.astro`, `data/architecture.ts`, la sección de privacidad y `legal.updatedAt`.
 
-| Script | Descripción |
-|---|---|
-| `pnpm dev` | Servidor de desarrollo (`astro dev`) |
-| `pnpm build` | Compila el sitio estático a `dist/` |
-| `pnpm preview` | Sirve el build de `dist/` localmente |
-
-## Despliegue
-
-`Dockerfile` multi-stage (build con Node + pnpm, sirve con nginx) pensado para Coolify, igual que `apps/admin`:
-
-- **Build context**: raíz del monorepo
-- **Dockerfile location**: `apps/landing/Dockerfile`
-- **Build arg**: `PUBLIC_API_URL` — se hornea en el bundle estático en tiempo de build (`ARG`/`ENV` en el `Dockerfile`), igual que `VITE_API_URL` en `apps/admin`.
-
-Sigue siendo un sitio 100% estático servido por nginx: `PUBLIC_API_URL` solo se usa para que el navegador de cada visitante llame directamente a `GET /app/config` (público, sin auth) al cargar la home.
-
-## Contenido y edición
-
-- **Home** (`src/pages/index.astro`): objetivo del proyecto y listado de funcionalidades. El CTA de descarga usa `StoreBadges` (ver abajo); "Ver el proyecto en GitHub" queda como alternativa siempre visible.
-- **`StoreBadges`** (`src/components/StoreBadges.astro`): en el cliente, hace `fetch` a `{PUBLIC_API_URL}/app/config?platform=android` y `?platform=ios` (los mismos endpoints públicos que consume la app móvil) y solo muestra la tarjeta de Google Play / App Store cuando esa plataforma está habilitada (`platformEnabled`) y tiene `storeUrl`. Si ninguna está habilitada, muestra el texto "Aún no está publicada..." en su lugar. Como lee el estado real de `apps/api` en cada visita, no hace falta editar la landing cuando se habilite una tienda desde el admin.
-- **Privacidad** (`src/pages/privacidad.astro`): describe qué datos toca la app, que no hay backend propio que los almacene y que las credenciales de SIRA solo viven en el dispositivo. Cualquier cambio real en cómo la app maneja datos (nuevo backend, nueva integración, analítica) debe reflejarse aquí y actualizar la fecha de "Última actualización".
+`public/og.png` es una imagen estática: regénérala si cambia la identidad visual. `public/banners/` no forma parte del sitio nuevo y se conserva por si algo externo la enlaza.

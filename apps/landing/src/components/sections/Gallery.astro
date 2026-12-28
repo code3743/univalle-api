@@ -1,0 +1,123 @@
+---
+import PhoneMockup from "../PhoneMockup.astro";
+import card from "../../assets/screens/card.png";
+import grades from "../../assets/screens/grades.png";
+import home from "../../assets/screens/home.png";
+import library from "../../assets/screens/library.png";
+import news from "../../assets/screens/news.png";
+import rating from "../../assets/screens/rating.png";
+import resolution from "../../assets/screens/resolution.png";
+import restaurant from "../../assets/screens/restaurant.png";
+import schedule from "../../assets/screens/schedule.png";
+import shortcuts from "../../assets/screens/shortcuts.png";
+
+const screens = [
+  { src: home, title: "Inicio", text: "Tu resumen académico" },
+  { src: shortcuts, title: "Todo a la mano", text: "Las funciones en una cuadrícula" },
+  { src: grades, title: "Calificaciones", text: "Periodo por periodo" },
+  { src: schedule, title: "Horario", text: "El día en línea de tiempo" },
+  { src: card, title: "Carné", text: "QR y código de barras" },
+  { src: resolution, title: "Resolución", text: "Plan de estudios" },
+  { src: rating, title: "Docentes", text: "Evaluaciones pendientes" },
+  { src: restaurant, title: "Restaurante", text: "Tu tiquetera" },
+  { src: library, title: "Biblioteca", text: "Préstamos y multas" },
+  { src: news, title: "Noticias", text: "La U al día" },
+];
+---
+
+<section class="section gallery on-red" id="experiencia" aria-labelledby="gallery-title">
+  <div class="wrap head">
+    <div>
+      <p class="eyebrow">La experiencia</p>
+      <h2 id="gallery-title" class="h-section">Así se ve por dentro.</h2>
+      <p class="lead">Pantallas reales de la app, con datos de demostración. Desliza.</p>
+    </div>
+    <div class="controls">
+      <button type="button" data-dir="-1" aria-label="Pantallas anteriores" aria-controls="rail">←</button>
+      <button type="button" data-dir="1" aria-label="Pantallas siguientes" aria-controls="rail">→</button>
+    </div>
+  </div>
+  <ul class="rail" id="rail" tabindex="0" aria-label="Galería de pantallas">
+    {screens.map((s) => (
+      <li>
+        <PhoneMockup screen={s.src} alt={`Pantalla ${s.title} de Univalle App`} sizes="270px" />
+        <p><strong>{s.title}</strong> {s.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const rail = document.getElementById("rail");
+  const smooth = window.matchMedia("(prefers-reduced-motion: no-preference)");
+  document.querySelectorAll<HTMLButtonElement>("[data-dir]").forEach((button) => {
+    button.addEventListener("click", () => {
+      rail?.scrollBy({
+        left: Number(button.dataset.dir) * rail.clientWidth * 0.7,
+        behavior: smooth.matches ? "smooth" : "auto",
+      });
+    });
+  });
+</script>
+
+<style>
+  .gallery {
+    background: var(--red-deep);
+    color: #fff;
+    overflow: hidden;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .lead {
+    margin-top: 1rem;
+  }
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+  button {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #fff;
+    color: var(--red-deep);
+  }
+  .rail {
+    --edge: max(var(--gutter), calc((100% - 76rem) / 2));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(68vw, 16.5rem);
+    gap: clamp(1rem, 3vw, 2.25rem);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    padding: 3.5rem var(--edge) 1.5rem;
+  }
+  li {
+    scroll-snap-align: start;
+  }
+  li:nth-child(even) {
+    padding-top: 2.5rem;
+  }
+  li p {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: rgb(255 255 255 / 0.85);
+  }
+  li strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: #fff;
+  }
+</style>

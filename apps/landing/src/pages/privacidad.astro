@@ -1,126 +1,163 @@
 ---
-import Layout from "../layouts/Layout.astro";
+import DocLayout from "../layouts/DocLayout.astro";
+import Field from "../components/Field.astro";
+import { legal, site } from "../config/site";
 
-const ultimaActualizacion = "21 de septiembre de 2026";
+const toc = [
+  ["resumen", "En resumen"],
+  ["responsable", "Responsable"],
+  ["datos", "Información que se trata"],
+  ["finalidad", "Finalidad y autorización"],
+  ["permisos", "Permisos"],
+  ["terceros", "Terceros"],
+  ["almacenamiento", "Almacenamiento y conservación"],
+  ["web", "Este sitio web"],
+  ["derechos", "Tus derechos"],
+  ["solicitudes", "Consultas y reclamos"],
+  ["menores", "Menores de edad"],
+  ["cambios", "Cambios y vigencia"],
+].map(([id, label]) => ({ id, label }));
 ---
 
-<Layout
-  title="Privacidad — Univalle App"
-  description="Política de privacidad y tratamiento de datos de Univalle App: qué información toca la app, dónde se guarda y por qué no la compartimos con nadie."
+<DocLayout
+  title="Política de privacidad — Univalle App"
+  heading="Política de privacidad y tratamiento de datos"
+  description="Qué información usa Univalle App, dónde se guarda, con quién se comparte y cómo ejercer tus derechos según la Ley 1581 de 2012."
+  kicker="Legal"
+  intro="Qué pasa con tu información cuando usas la app, según lo que hace su código fuente."
+  updated={{ label: legal.updatedAt, iso: legal.updatedAtIso }}
+  toc={toc}
 >
-  <article class="mx-auto max-w-3xl px-6 py-16">
-    <h1 class="text-3xl font-semibold tracking-tight">
-      Política de privacidad y tratamiento de datos
-    </h1>
-    <p class="mt-2 text-sm text-muted-foreground">
-      Última actualización: {ultimaActualizacion}
+  <h2 id="resumen">En resumen</h2>
+  <div class="note">
+    <p>
+      Univalle App es un proyecto independiente, <strong>sin afiliación oficial con la Universidad del Valle</strong>.
+      No tiene un servidor propio que almacene tus notas, tu horario ni tu contraseña. Tu teléfono se conecta
+      directamente con los sistemas que tienen esa información. Sí intervienen terceros, como
+      <a href="#terceros">se explica abajo</a>.
     </p>
+  </div>
 
-    <p class="mt-8 text-muted-foreground">
-      Univalle App es un proyecto independiente, desarrollado y mantenido por
-      un estudiante, <strong>sin afiliación oficial con la Universidad del
-      Valle</strong>. Esta página explica en términos simples qué pasa con tu
-      información cuando usas la app, porque el resumen corto es: <strong
-        >no almacenamos ni compartimos tus datos académicos con nadie</strong
-      >.
-    </p>
+  <h2 id="responsable">Responsable del tratamiento</h2>
+  <ul>
+    <li><strong>Nombre:</strong> {legal.controllerName}, responsable del proyecto Univalle App.</li>
+    <li><strong>Identificación:</strong> <Field value={legal.controllerId} label="número de identificación" /></li>
+    <li><strong>Domicilio:</strong> <Field value={legal.controllerAddress} label="ciudad y dirección de notificación" /></li>
+    <li><strong>Correo:</strong> <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>
+  </ul>
+  <p>
+    La Universidad del Valle y U-Planner tratan por su cuenta la información que reposa en sus sistemas, bajo sus
+    propias políticas.
+  </p>
 
-    <h2 class="mt-10 text-xl font-semibold">Cómo funciona la app</h2>
-    <p class="mt-3 text-muted-foreground">
-      Univalle App no tiene un backend propio que guarde tu información
-      académica. Cuando inicias sesión, la app abre una sesión directamente
-      contra los sistemas de la Universidad del Valle (SIRA, U-Planner, el
-      restaurante universitario, la biblioteca, evaluación docente), igual
-      que lo harías desde el navegador. La app solo traduce esa información a
-      una interfaz más simple; en ningún momento la envía a un servidor
-      nuestro.
-    </p>
+  <h2 id="datos">Información que se trata</h2>
+  <div class="table-scroll" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Dato</th><th scope="col">De dónde viene</th><th scope="col">Dónde queda</th></tr></thead>
+      <tbody>
+        <tr><td>Usuario y contraseña de SIRA</td><td>Los escribes tú</td><td>Guardados en tu teléfono</td></tr>
+        <tr><td>Nombre, documento, correo, programa y sede</td><td>SIRA</td><td>Se muestran en la app</td></tr>
+        <tr><td>Notas, promedio, créditos, tabulado, currículo, homologaciones</td><td>SIRA</td><td>Se muestran en la app</td></tr>
+        <tr><td>Horario, salones y nombre y correo de docentes</td><td>SIRA público</td><td>Se muestran en la app</td></tr>
+        <tr><td>Foto de perfil</td><td>U-Planner</td><td>La dirección de la imagen se guarda en tu teléfono</td></tr>
+        <tr><td>Préstamos y multas de biblioteca</td><td>Biblioteca OPAC</td><td>Se muestran en la app</td></tr>
+        <tr><td>Tiquetes, tipo de vinculación y pagos pendientes</td><td>Restaurante universitario</td><td>Se muestran en la app</td></tr>
+        <tr><td>Respuestas de la evaluación docente</td><td>Las escribes tú</td><td>Se envían al sistema de evaluación</td></tr>
+        <tr><td>Configuración remota, actualizaciones descartadas y avisos vistos</td><td>La app y su backend</td><td>Guardados en tu teléfono</td></tr>
+        <tr><td>Plataforma y versión de la app</td><td>Tu teléfono</td><td>Se envían al backend del proyecto</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    El carné digital genera un código QR que contiene tu código estudiantil, nombre completo y número de documento, y
+    un código de barras. <strong>Quien escanee el QR podrá leer esos datos</strong>, así que no compartas capturas
+    del carné sin necesidad.
+  </p>
 
-    <h2 class="mt-10 text-xl font-semibold">
-      Qué datos toca la app y dónde quedan
-    </h2>
-    <ul class="mt-3 list-disc space-y-2 pl-5 text-muted-foreground">
-      <li>
-        <strong>Tus credenciales de la universidad</strong> (usuario y
-        contraseña de SIRA) se guardan únicamente en el almacenamiento local
-        de tu celular, para poder mantener tu sesión y reautenticarte sin
-        pedírtelas cada vez. Nunca viajan a un servidor de Univalle App ni
-        quedan en nuestras manos.
-      </li>
-      <li>
-        <strong>Tus notas, horario, tabulado, currículo, carné y demás
-        información académica</strong> se piden en el momento a los sistemas
-        de la universidad y se muestran en la app. No los guardamos en
-        ningún servidor propio.
-      </li>
-      <li>
-        Todo el tráfico entre la app y los sistemas de la universidad viaja
-        cifrado (HTTPS).
-      </li>
-    </ul>
+  <h2 id="finalidad">Finalidad y autorización</h2>
+  <p>La información se usa únicamente para:</p>
+  <ul>
+    <li>Iniciar y mantener tu sesión en los sistemas de la universidad.</li>
+    <li>Mostrarte tu información académica y de servicios universitarios.</li>
+    <li>Ejecutar las acciones que pides: renovar un préstamo, iniciar una compra de almuerzos, enviar una evaluación, recuperar tu contraseña o guardar tu tabulado.</li>
+    <li>Saber qué módulos mostrar y si hay actualizaciones o mantenimiento.</li>
+  </ul>
+  <p>
+    El tratamiento se basa en tu autorización, que otorgas al ingresar tus credenciales en la app después de poder
+    consultar esta política. Puedes revocarla cerrando sesión y desinstalando la app. No estás obligado a
+    suministrar datos sensibles, y la app no los solicita.
+  </p>
 
-    <h2 class="mt-10 text-xl font-semibold">
-      Qué guarda nuestro propio servidor
-    </h2>
-    <p class="mt-3 text-muted-foreground">
-      Univalle App sí usa un servidor propio, pero exclusivamente para
-      configuración general de la aplicación: qué módulos están habilitados,
-      la versión mínima requerida, anuncios y el banner de bienvenida. Ese
-      servidor <strong
-        >no tiene ni una sola tabla con datos personales o académicos de
-        estudiantes</strong
-      > — no sabe quién eres, ni qué notas tienes, ni con qué usuario entraste a
-      SIRA. Como cualquier servidor web, registra temporalmente logs técnicos
-      básicos (dirección IP, ruta solicitada) con fines de operación y
-      depuración, sin vincularlos a tu identidad.
-    </p>
+  <h2 id="permisos">Permisos de la aplicación</h2>
+  <p>
+    La versión de Android declara el permiso de <strong>Internet</strong>. No solicita ubicación, cámara, contactos,
+    micrófono ni acceso a tus archivos. Cuando eliges guardar el tabulado, la imagen se escribe en la galería del
+    teléfono.
+  </p>
 
-    <h2 class="mt-10 text-xl font-semibold">Con quién se comparte</h2>
-    <p class="mt-3 text-muted-foreground">
-      Con nadie más que con los propios sistemas de la Universidad del Valle,
-      porque son necesarios para autenticarte y traer tu información — es lo
-      mismo que pasaría si entraras directamente desde tu navegador.
-      Univalle App no vende, cede, ni comparte tus datos con terceros,
-      anunciantes ni servicios de analítica que identifiquen a personas.
-    </p>
+  <h2 id="terceros">Servicios de terceros</h2>
+  <p>El proyecto no vende ni cede tus datos, y la app no incluye publicidad ni herramientas de analítica. Para funcionar, se comunica con:</p>
+  <ul>
+    <li><strong>Sistemas de la Universidad del Valle</strong> (SIRA, recuperación de contraseña, restaurante, biblioteca, evaluación docente, Vicebienestar y Agencia de Noticias). El restaurante y la evaluación docente reciben tu usuario y contraseña; la biblioteca se consulta con tu código estudiantil.</li>
+    <li><strong>U-Planner</strong>, proveedor externo. La app le envía tu usuario y contraseña, sobre una conexión HTTPS, para obtener la dirección de tu foto. Si esto falla, la app sigue funcionando sin foto.</li>
+    <li><strong>Google Fonts</strong>: la app puede descargar su tipografía desde servidores de Google, que reciben datos técnicos como tu dirección IP.</li>
+    <li><strong>Servidores de imágenes</strong> de anuncios, banners y noticias, que reciben los datos técnicos de cualquier petición web.</li>
+    <li><strong>Google Play</strong>, para distribuir y actualizar la app según las políticas de Google.</li>
+  </ul>
+  <p>Algunos de estos proveedores pueden procesar datos fuera de Colombia. Los enlaces externos se abren en tu navegador y se rigen por sus propias políticas.</p>
 
-    <h2 class="mt-10 text-xl font-semibold">Tus derechos</h2>
-    <p class="mt-3 text-muted-foreground">
-      Como no almacenamos tu información académica ni tus credenciales en
-      ningún servidor, el ejercicio de tus derechos de acceso, corrección o
-      eliminación sobre esos datos corresponde a la Universidad del Valle,
-      responsable original de esa información. Puedes borrar en cualquier
-      momento lo que la app guardó localmente desinstalándola o cerrando
-      sesión desde su propio menú. Para cualquier duda, reclamo o solicitud
-      relacionada con el tratamiento de datos por parte de Univalle App,
-      puedes escribirnos y la atenderemos directamente.
-    </p>
+  <h2 id="almacenamiento">Almacenamiento, seguridad y conservación</h2>
+  <ul>
+    <li>Las credenciales se guardan en el almacenamiento privado de la app (<code>SharedPreferences</code>) <strong>sin un cifrado adicional propio</strong>. Protege tu teléfono con bloqueo de pantalla. En un equipo alterado (por ejemplo, con acceso root) podrían ser leídas.</li>
+    <li>La copia de seguridad automática de Android está desactivada para la app.</li>
+    <li>El tráfico en texto plano está desactivado y las direcciones de la universidad y de U-Planner usan HTTPS.</li>
+    <li>Los datos del teléfono se conservan hasta que cierres sesión (credenciales y foto) o desinstales la app (todo).</li>
+    <li>El backend del proyecto no guarda datos de estudiantes. Como cualquier servidor, él o su infraestructura pueden registrar datos técnicos (IP, ruta, fecha). Alojamiento: <Field value={legal.serverHosting} label="proveedor y país del servidor" />. Conservación de registros: <Field value={legal.logRetention} label="plazo de retención" />.</li>
+  </ul>
+  <p>Ninguna medida de seguridad es infalible y no garantizamos que el riesgo sea nulo.</p>
 
-    <h2 class="mt-10 text-xl font-semibold">Cambios a esta política</h2>
-    <p class="mt-3 text-muted-foreground">
-      Si esta política cambia, lo vamos a reflejar en esta misma página con
-      la fecha de actualización correspondiente.
-    </p>
+  <h2 id="web">Este sitio web</h2>
+  <p>
+    Este sitio no usa cookies propias ni analítica, y sirve sus tipografías desde el mismo dominio. Puede consultar
+    el backend del proyecto para actualizar los enlaces de las tiendas. El proveedor de alojamiento puede registrar
+    datos técnicos de acceso.
+  </p>
 
-    <h2 class="mt-10 text-xl font-semibold">Contacto</h2>
-    <p class="mt-3 text-muted-foreground">
-      ¿Preguntas sobre esta política o sobre el proyecto? Escríbenos a{" "}
-      <a
-        href="mailto:jotalopez.dev@gmail.com"
-        class="font-medium text-brand hover:text-brand-dark"
-      >
-        jotalopez.dev@gmail.com
-      </a>
-      o abre un issue en{" "}
-      <a
-        href="https://github.com/code3743/univalle_app"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-brand hover:text-brand-dark"
-      >
-        el repositorio del proyecto
-      </a>
-      .
-    </p>
-  </article>
-</Layout>
+  <h2 id="derechos">Tus derechos como titular</h2>
+  <p>De acuerdo con la Ley 1581 de 2012 (artículo 8), el Decreto 1377 de 2013 y el Decreto 1074 de 2015, puedes:</p>
+  <ul>
+    <li>Conocer, actualizar y rectificar tus datos.</li>
+    <li>Pedir prueba de la autorización otorgada.</li>
+    <li>Ser informado sobre el uso que se les ha dado.</li>
+    <li>Revocar la autorización o pedir la supresión cuando proceda.</li>
+    <li>Acceder de forma gratuita a tus datos.</li>
+    <li>Presentar quejas ante la <a href="https://www.sic.gov.co">Superintendencia de Industria y Comercio</a>, después de agotar la consulta o reclamo ante el responsable.</li>
+  </ul>
+  <p>
+    Como el proyecto no almacena tu información académica, la corrección de notas, datos personales u otros
+    registros debe pedirse a la Universidad del Valle.
+  </p>
+
+  <h2 id="solicitudes">Consultas y reclamos</h2>
+  <p>
+    Escribe a <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> con tu nombre, un medio de respuesta, la
+    descripción de la solicitud y los soportes que quieras aportar. <strong>Nunca envíes tu contraseña.</strong>
+    No publiques datos personales en los issues de GitHub, que son públicos.
+  </p>
+  <ul>
+    <li><strong>Consultas:</strong> se responden en máximo 10 días hábiles; si no es posible, se informa el motivo y se amplía hasta 5 días hábiles más.</li>
+    <li><strong>Reclamos:</strong> se responden en máximo 15 días hábiles; si no es posible, se informa el motivo y se amplía hasta 8 días hábiles más. Si al reclamo le falta información, te la pediremos dentro de los 5 días siguientes.</li>
+  </ul>
+
+  <h2 id="menores">Menores de edad</h2>
+  <p>
+    Algunos estudiantes pueden ser menores de 18 años. En ese caso, el uso de la app debe contar con la
+    autorización de su representante legal, respetando el interés superior y los derechos prevalentes del menor.
+  </p>
+
+  <h2 id="cambios">Cambios y vigencia</h2>
+  <p>
+    Esta política rige desde el {legal.updatedAt}. Los cambios se publicarán aquí con su nueva fecha, y los cambios
+    sustanciales en el tratamiento se informarán antes de aplicarlos.
+  </p>
+</DocLayout>

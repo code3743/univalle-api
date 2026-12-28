@@ -1,0 +1,58 @@
+---
+import DocLayout from "../layouts/DocLayout.astro";
+import { site } from "../config/site";
+
+const toc = [
+  ["cual", "Cuál es la licencia"],
+  ["permite", "Qué permite"],
+  ["exige", "Qué exige"],
+  ["no-cubre", "Qué no cubre"],
+  ["texto", "Texto original"],
+].map(([id, label]) => ({ id, label }));
+
+// Copied verbatim from the LICENSE file of the mobile app repository.
+const text = "MIT License\n\nCopyright (c) 2024 Jota E. L\u00f3pez \n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.";
+---
+
+<DocLayout
+  title="Licencia — Univalle App"
+  heading="Licencia Open Source"
+  description="El código de la app móvil Univalle App se distribuye bajo la licencia MIT. Qué permite y qué exige."
+  kicker="Código abierto"
+  intro="La app móvil se publica bajo la licencia MIT, una de las más permisivas."
+  toc={toc}
+>
+  <h2 id="cual">Cuál es la licencia</h2>
+  <p>
+    El repositorio <a href={site.links.appRepo}>code3743/univalle_app</a> incluye un archivo
+    <a href={site.links.licenseFile}>LICENSE</a> con la licencia MIT, © 2024 Jota E. López.
+  </p>
+
+  <h2 id="permite">Qué permite</h2>
+  <p>Cualquier persona puede, sin pagar:</p>
+  <ul>
+    <li>Usar y copiar el software, incluso con fines comerciales.</li>
+    <li>Modificarlo y combinarlo con otros proyectos.</li>
+    <li>Publicarlo, distribuirlo, sublicenciarlo o venderlo.</li>
+  </ul>
+
+  <h2 id="exige">Qué exige</h2>
+  <p>
+    Incluir el aviso de copyright y el texto de la licencia en todas las copias o partes sustanciales del software. El
+    software se entrega sin garantías y sus autores no asumen responsabilidad por su uso.
+  </p>
+
+  <h2 id="no-cubre">Qué no cubre</h2>
+  <ul>
+    <li>El nombre, el logotipo y la mascota de la Universidad del Valle, que pertenecen a sus titulares.</li>
+    <li>Las bibliotecas de terceros, que conservan sus propias licencias.</li>
+    <li>
+      El repositorio <a href={site.links.platformRepo}>code3743/univalle-api</a> (backend, panel y este sitio) es
+      público, pero <strong>todavía no define una licencia</strong>. Publicar código no otorga por sí solo permiso
+      para reutilizarlo, modificarlo o redistribuirlo.
+    </li>
+  </ul>
+
+  <h2 id="texto">Texto original</h2>
+  <pre tabindex="0" lang="en"><code>{text}</code></pre>
+</DocLayout>

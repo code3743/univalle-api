@@ -1,0 +1,9 @@
+---
+interface Props {
+  value: string | null;
+  label: string;
+}
+const { value, label } = Astro.props;
+---
+
+{value ?? <span class="todo">[Por completar: {label}]</span>}

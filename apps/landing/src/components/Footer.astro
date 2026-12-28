@@ -1,24 +1,136 @@
-<footer class="border-t border-border">
-  <div
-    class="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
-  >
-    <p>
-      Univalle App es un proyecto independiente, sin afiliación oficial con la
-      Universidad del Valle.
-    </p>
-    <div class="flex items-center gap-4">
-      <a href="/privacidad" class="hover:text-foreground">Privacidad</a>
-      <a
-        href="https://github.com/code3743/univalle_app"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="hover:text-foreground"
-      >
-        GitHub
-      </a>
-      <a href="mailto:jotalopez.dev@gmail.com" class="hover:text-foreground">
-        Contacto
-      </a>
+---
+import { Image } from "astro:assets";
+import logo from "../assets/univalle-logo.svg";
+import { site } from "../config/site";
+
+const columns = [
+  {
+    title: "Explorar",
+    links: [
+      { href: "/#funciones", label: "Funciones" },
+      { href: "/#experiencia", label: "La app" },
+      { href: "/#faq", label: "Preguntas frecuentes" },
+      { href: site.links.playStore, label: "Google Play" },
+    ],
+  },
+  {
+    title: "Construir",
+    links: [
+      { href: site.links.appRepo, label: "GitHub de la app" },
+      { href: site.links.platformRepo, label: "Backend, panel y web" },
+      { href: "/arquitectura", label: "Arquitectura" },
+      { href: site.links.readme, label: "Documentación" },
+      { href: site.links.contributing, label: "Contribuir" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/privacidad", label: "Política de privacidad" },
+      { href: "/terminos", label: "Términos y condiciones" },
+      { href: "/licencia", label: "Licencia" },
+      { href: `mailto:${site.contactEmail}`, label: "Contacto" },
+    ],
+  },
+];
+---
+
+<footer class="on-dark">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="brand"><Image src={logo} alt="" width={40} height={40} /> Univalle App</p>
+        <p class="about">
+          La vida universitaria en el bolsillo. Hecha por estudiantes, con el código abierto para quien quiera mejorarla.
+        </p>
+      </div>
+      {columns.map((column) => (
+        <nav aria-label={column.title}>
+          <h2>{column.title}</h2>
+          <ul>
+            {column.links.map((link) => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
+    <p class="wordmark" aria-hidden="true">univalle app</p>
+    <div class="bottom">
+      <p>
+        Proyecto independiente, <strong>sin afiliación oficial</strong> con la Universidad del Valle. Su nombre,
+        logotipo y mascota pertenecen a sus titulares.
+      </p>
+      <p>
+        App con licencia MIT · © 2024 {site.author} y
+        <a href={site.links.contributors}>colaboradores</a>
+      </p>
     </div>
   </div>
 </footer>
+
+<style>
+  footer {
+    background: var(--ink);
+    color: #fff;
+    padding-block: 5rem 2rem;
+    overflow: hidden;
+  }
+  .top {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 750;
+  }
+  .about {
+    margin-top: 1rem;
+    color: #cbbfc0;
+    max-width: 18rem;
+  }
+  h2 {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #a99a9c;
+    margin-bottom: 0.75rem;
+  }
+  li a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3rem, 13.6vw, 11.5rem);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--red);
+    margin-block: 4rem 2rem;
+  }
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    border-top: 1px solid #3a2e30;
+    padding-top: 1.5rem;
+    font-size: 0.85rem;
+    color: #cbbfc0;
+  }
+  .bottom a {
+    text-decoration: underline;
+  }
+</style>

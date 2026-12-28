@@ -1,0 +1,197 @@
+---
+import { Image } from "astro:assets";
+import Icon from "../Icon.astro";
+import { extras, features } from "../../data/features";
+---
+
+<section class="section" id="funciones" aria-labelledby="features-title">
+  <div class="wrap">
+    <p class="eyebrow">Funciones</p>
+    <h2 id="features-title" class="h-section">Lo que haces cada semana, a dos toques.</h2>
+    <ul class="bento">
+      {features.map((f) => (
+        <li class:list={["card", f.size, f.accent, { shot: f.screen }, "reveal"]}>
+          <div class="text">
+            <span class="icon"><Icon name={f.icon} size={22} /></span>
+            {f.badge && <span class="badge">{f.badge}</span>}
+            <h3><span>{f.name}</span></h3>
+            <p class="hook">{f.hook}</p>
+            <p class="desc">{f.description}</p>
+          </div>
+          {f.screen ? (
+            <div class="peek">
+              <Image src={f.screen} alt={`Pantalla de ${f.name} en la app`} widths={[280, 440, 660]} sizes="(max-width: 700px) 80vw, 320px" />
+            </div>
+          ) : (
+            <p class="save" aria-hidden="true">tabulado.png ↓</p>
+          )}
+        </li>
+      ))}
+    </ul>
+    <ul class="extras" aria-label="También incluye">
+      {extras.map((extra) => <li>{extra}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .bento {
+    display: grid;
+    gap: 1rem;
+    margin-top: 3.5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    --c: var(--red);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--c) 11%, #fff);
+    border: 1px solid color-mix(in srgb, var(--c) 20%, transparent);
+  }
+  .green { --c: var(--green); }
+  .violet { --c: var(--violet); }
+  .amber { --c: var(--amber); }
+  .blue { --c: var(--blue); }
+  .pink { --c: var(--pink); }
+  .text {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+  .icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--c);
+  }
+  .badge {
+    float: right;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 620;
+  }
+  h3 {
+    margin-top: 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+  .hook {
+    font-family: var(--font-display);
+    font-weight: 730;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-block: 0.4rem 0.75rem;
+    text-wrap: balance;
+  }
+  .desc {
+    color: #54484a;
+    max-width: 30rem;
+  }
+  .peek {
+    margin-top: auto;
+    align-self: center;
+    width: min(78%, 19rem);
+    height: 17rem;
+    overflow: hidden;
+    border-radius: 24px 24px 0 0;
+    border: 6px solid var(--ink);
+    border-bottom: 0;
+    background: #f8f8fa;
+    transition: translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .peek :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .peek {
+      translate: 0 0.75rem;
+    }
+    .card:hover .peek {
+      translate: 0 0;
+    }
+  }
+  .save {
+    margin: auto 1.75rem 1.75rem;
+    border: 2px dashed var(--c);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    font-weight: 650;
+  }
+  .extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+  .extras li {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+    font-size: 0.9rem;
+  }
+  @media (min-width: 44rem) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .xl,
+    .wide {
+      grid-column: span 2;
+    }
+    .wide {
+      flex-direction: row;
+    }
+    .wide .text {
+      flex: 1;
+      align-self: center;
+    }
+    .wide .peek {
+      align-self: flex-end;
+      width: min(40%, 17rem);
+      height: 20rem;
+      margin: 2rem 2rem 0 0;
+    }
+  }
+  @media (min-width: 68rem) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .xl {
+      grid-column: span 6;
+      grid-row: span 2;
+    }
+    .xl .peek {
+      width: 66%;
+      height: 36rem;
+      max-width: 22rem;
+    }
+    .xl .hook {
+      font-size: 2.8rem;
+    }
+    .tall {
+      grid-column: span 3;
+      grid-row: span 2;
+    }
+    .tall .peek {
+      height: 24rem;
+      width: 82%;
+    }
+    .wide {
+      grid-column: span 8;
+    }
+    .base {
+      grid-column: span 4;
+    }
+  }
+</style>

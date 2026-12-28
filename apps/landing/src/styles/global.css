@@ -1,25 +1,175 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
+@import "@fontsource-variable/bricolage-grotesque";
 
 @theme inline {
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", sans-serif;
 
-  --color-brand: #ee322f;
-  --color-brand-dark: #c8231f;
-
-  --color-background: #ffffff;
-  --color-foreground: #171717;
-  --color-muted: #f5f5f5;
-  --color-muted-foreground: #6b6b6b;
-  --color-border: #e5e5e5;
+  --color-paper: #fbf6f0;
+  --color-ink: #191112;
+  --color-red: #ee322f;
+  --color-red-deep: #b8140f;
+  --color-muted: #665a5b;
+  --color-line: #e7ddd4;
 }
 
-html {
-  scroll-behavior: smooth;
+:root {
+  --paper: #fbf6f0;
+  --ink: #191112;
+  --red: #ee322f;
+  --red-deep: #c01813;
+  --muted: #665a5b;
+  --line: #e7ddd4;
+  --green: #16a34a;
+  --violet: #7c3aed;
+  --amber: #d97706;
+  --blue: #2563eb;
+  --pink: #db2777;
+  --radius: 28px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-background);
-  color: var(--color-foreground);
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    font-weight: 750;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible,
+  .on-red :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - 2 * var(--gutter), 76rem);
+    margin-inline: auto;
+  }
+  .section {
+    padding-block: clamp(4.5rem, 10vw, 9rem);
+  }
+  .h-section {
+    font-size: clamp(2.4rem, 6vw, 4.75rem);
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 38rem;
+  }
+  .on-dark .lead,
+  .on-red .lead {
+    color: rgb(255 255 255 / 0.82);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--red);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .on-red .eyebrow::before {
+    background: #fff;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    font-weight: 620;
+    line-height: 1.2;
+    transition:
+      translate 0.18s,
+      box-shadow 0.18s,
+      background-color 0.18s;
+  }
+  .btn:hover {
+    translate: 0 -2px;
+  }
+  .btn:active {
+    translate: 0 0;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 10px 0 -3px rgb(238 50 47 / 0.9);
+  }
+  .btn-ghost {
+    border-color: currentColor;
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .todo {
+    background: #ffe58a;
+    color: #4a3300;
+    border: 1px dashed #a57500;
+    border-radius: 6px;
+    padding: 0 0.4em;
+    font-weight: 650;
+  }
+
+  /* Scroll-linked entrance; content stays visible where unsupported. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+      }
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 3rem;
+    }
+  }
 }
