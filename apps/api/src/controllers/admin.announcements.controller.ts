@@ -4,15 +4,22 @@ import {
   createAnnouncement,
   deleteAnnouncement,
   listAllAnnouncements,
+  reorderAnnouncements,
   updateAnnouncement,
 } from "../services/announcements.service.js";
 
 const idParamSchema = z.coerce.number().int().positive();
 
+const reorderSchema = z.object({
+  ids: z
+    .array(z.number().int().positive())
+    .refine((ids) => new Set(ids).size === ids.length, "ids must not repeat"),
+});
+
 const createAnnouncementSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
-  imageUrl: z.url().optional(),
+  imageUrl: z.url().nullable().optional(),
   active: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
 });
@@ -45,6 +52,15 @@ export const adminAnnouncementsController = {
       const patch = updateAnnouncementSchema.parse(req.body);
       const announcement = await updateAnnouncement(id, patch);
       res.json(announcement);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async reorder(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { ids } = reorderSchema.parse(req.body);
+      res.json(await reorderAnnouncements(ids));
     } catch (err) {
       next(err);
     }

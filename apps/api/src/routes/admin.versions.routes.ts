@@ -59,3 +59,23 @@ adminVersionsRouter.get("/", adminVersionsController.list);
  *         description: Version creada o actualizada (se refleja en /app/config para esa plataforma)
  */
 adminVersionsRouter.put("/:platform", adminVersionsController.upsert);
+
+/**
+ * @openapi
+ * /admin/versions/history:
+ *   get:
+ *     summary: Historial de cambios publicados (ultimos 100)
+ *     tags: [Admin - Versions]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: platform
+ *         schema:
+ *           type: string
+ *           enum: [ios, android]
+ *     responses:
+ *       200:
+ *         description: Cambios de version, del mas reciente al mas antiguo
+ */
+adminVersionsRouter.get("/history", adminVersionsController.history);

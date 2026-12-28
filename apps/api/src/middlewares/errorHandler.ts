@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
 import { z, ZodError } from "zod";
 import { AppError } from "../utils/AppError.js";
@@ -18,6 +19,10 @@ export function errorHandler(
 
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({ error: err.message });
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+    return res.status(409).json({ error: "A record with that identifier already exists" });
   }
 
   console.error(err);

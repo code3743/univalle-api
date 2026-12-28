@@ -95,3 +95,31 @@ adminAnnouncementsRouter.patch("/:id", adminAnnouncementsController.update);
  *         description: Novedad no encontrada
  */
 adminAnnouncementsRouter.delete("/:id", adminAnnouncementsController.remove);
+
+/**
+ * @openapi
+ * /admin/announcements/order:
+ *   put:
+ *     summary: Reordenar todas las novedades
+ *     tags: [Admin - Announcements]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [ids]
+ *             properties:
+ *               ids:
+ *                 type: array
+ *                 items:
+ *                   type: integer
+ *     responses:
+ *       200:
+ *         description: Lista actualizada
+ *       409:
+ *         description: La lista cambio en el servidor
+ */
+adminAnnouncementsRouter.put("/order", adminAnnouncementsController.reorder);

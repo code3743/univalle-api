@@ -47,6 +47,22 @@ model PlatformVersion {
   @@map("platform_versions")
 }
 
+/// Snapshot of each published change to a platform's version config.
+model PlatformVersionHistory {
+  id                 Int      @id @default(autoincrement())
+  platform           Platform
+  enabled            Boolean
+  latestVersion      String
+  minRequiredVersion String
+  storeUrl           String
+  updateMessage      String   @default("")
+  changedBy          String?
+  createdAt          DateTime @default(now())
+
+  @@index([platform, createdAt])
+  @@map("platform_version_history")
+}
+
 model AppModule {
   key              String  @id
   label            String

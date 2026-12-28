@@ -4,7 +4,7 @@ import { AppError } from "../utils/AppError.js";
 export interface CreateAnnouncementInput {
   title: string;
   description: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   active?: boolean;
   sortOrder?: number;
 }
@@ -23,6 +23,20 @@ export async function updateAnnouncement(id: number, patch: UpdateAnnouncementIn
   const exists = await prisma.announcement.findUnique({ where: { id } });
   if (!exists) throw new AppError(404, `Announcement ${id} not found`);
   return prisma.announcement.update({ where: { id }, data: patch });
+}
+
+/** Rewrites sortOrder for every announcement; `ids` must list each one once. */
+export async function reorderAnnouncements(ids: number[]) {
+  const existing = await prisma.announcement.findMany({ select: { id: true } });
+  const known = new Set(existing.map((a) => a.id));
+  if (ids.length !== known.size || !ids.every((id) => known.has(id))) {
+    throw new AppError(409, "The announcement list changed, reload and try again");
+  }
+
+  await prisma.$transaction(
+    ids.map((id, index) => prisma.announcement.update({ where: { id }, data: { sortOrder: index } })),
+  );
+  return listAllAnnouncements();
 }
 
 export async function deleteAnnouncement(id: number) {

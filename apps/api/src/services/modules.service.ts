@@ -58,6 +58,39 @@ export async function updateModule(key: string, patch: UpdateModuleInput) {
   return prisma.appModule.update({ where: { key }, data: patch });
 }
 
+/** Rewrites sortOrder for every module; `keys` must list each module once. */
+export async function reorderModules(keys: string[]) {
+  const existing = await prisma.appModule.findMany({ select: { key: true } });
+  const known = new Set(existing.map((module) => module.key));
+  if (keys.length !== known.size || !keys.every((key) => known.has(key))) {
+    throw new AppError(409, "The module list changed, reload and try again");
+  }
+
+  await prisma.$transaction(
+    keys.map((key, index) => prisma.appModule.update({ where: { key }, data: { sortOrder: index } })),
+  );
+  return listModules();
+}
+
+/** Replaces the whole quick access list: modules not in `keys` are removed from it. */
+export async function setQuickAccess(keys: string[]) {
+  const found = await prisma.appModule.count({ where: { key: { in: keys } } });
+  if (found !== keys.length) {
+    throw new AppError(409, "The module list changed, reload and try again");
+  }
+
+  await prisma.$transaction([
+    prisma.appModule.updateMany({
+      where: { key: { notIn: keys } },
+      data: { quickAccessOrder: null },
+    }),
+    ...keys.map((key, index) =>
+      prisma.appModule.update({ where: { key }, data: { quickAccessOrder: index } }),
+    ),
+  ]);
+  return listModules();
+}
+
 export async function deleteModule(key: string) {
   const exists = await prisma.appModule.findUnique({ where: { key } });
   if (!exists) throw new AppError(404, `Module ${key} not found`);

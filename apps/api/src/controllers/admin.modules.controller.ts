@@ -4,10 +4,18 @@ import {
   createModule,
   deleteModule,
   listModules,
+  reorderModules,
+  setQuickAccess,
   updateModule,
 } from "../services/modules.service.js";
 
 const keyParamSchema = z.string().min(1);
+
+const keyListSchema = z.object({
+  keys: z
+    .array(z.string().min(1))
+    .refine((keys) => new Set(keys).size === keys.length, "keys must not repeat"),
+});
 
 const hexColorSchema = z
   .string()
@@ -74,6 +82,24 @@ export const adminModulesController = {
       const patch = updateModuleSchema.parse(req.body);
       const module = await updateModule(key, patch);
       res.json(module);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async reorder(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { keys } = keyListSchema.parse(req.body);
+      res.json(await reorderModules(keys));
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async setQuickAccess(req: Request, res: Response, next: NextFunction) {
+    try {
+      const { keys } = keyListSchema.parse(req.body);
+      res.json(await setQuickAccess(keys));
     } catch (err) {
       next(err);
     }

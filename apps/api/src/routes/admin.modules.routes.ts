@@ -108,3 +108,59 @@ adminModulesRouter.patch("/:key", adminModulesController.update);
  *         description: Modulo no encontrado
  */
 adminModulesRouter.delete("/:key", adminModulesController.remove);
+
+/**
+ * @openapi
+ * /admin/modules/order:
+ *   put:
+ *     summary: Reordenar todos los modulos
+ *     tags: [Admin - Modules]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [keys]
+ *             properties:
+ *               keys:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *     responses:
+ *       200:
+ *         description: Lista actualizada
+ *       409:
+ *         description: La lista cambio en el servidor
+ */
+adminModulesRouter.put("/order", adminModulesController.reorder);
+
+/**
+ * @openapi
+ * /admin/modules/quick-access:
+ *   put:
+ *     summary: Definir los accesos rapidos, en orden
+ *     tags: [Admin - Modules]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [keys]
+ *             properties:
+ *               keys:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *     responses:
+ *       200:
+ *         description: Lista actualizada
+ *       409:
+ *         description: La lista cambio en el servidor
+ */
+adminModulesRouter.put("/quick-access", adminModulesController.setQuickAccess);
