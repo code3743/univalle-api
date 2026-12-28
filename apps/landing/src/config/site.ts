@@ -8,7 +8,7 @@ export const site = {
     "App no oficial y open source para estudiantes de la Universidad del Valle: notas, horario, currículo, carné digital, restaurante y biblioteca en un solo lugar.",
   locale: "es_CO",
   contactEmail: "jotalopez.dev@gmail.com",
-  author: "Jota E. López",
+  author: "Jota López",
   links: {
     playStore:
       "https://play.google.com/store/apps/details?id=dev.jotalopez.univalle_app",
