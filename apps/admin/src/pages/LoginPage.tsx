@@ -25,19 +25,19 @@ export function LoginPage() {
     try {
       await login(email, password)
     } catch (error) {
-      toast.error(getApiErrorMessage(error, "Credenciales invalidas"))
+      toast.error(getApiErrorMessage(error, "Credenciales inválidas"))
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
+    <div className="flex min-h-svh items-center justify-center bg-muted/40 bg-[radial-gradient(60rem_30rem_at_50%_-10%,color-mix(in_oklch,var(--brand)_12%,transparent),transparent)] p-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <img src={univalleLogo} alt="" className="mb-2 size-10" />
-          <CardTitle>Univalle Admin</CardTitle>
-          <CardDescription>Inicia sesion con tu cuenta de administrador</CardDescription>
+          <CardTitle>Univalle App</CardTitle>
+          <CardDescription>Inicia sesión con tu cuenta de administrador</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="grid gap-4" onSubmit={handleSubmit}>
@@ -53,7 +53,7 @@ export function LoginPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Contrasena</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <Input
                 id="password"
                 type="password"

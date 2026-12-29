@@ -1,28 +1,38 @@
-import { Route, Routes } from "react-router"
+import { createBrowserRouter, Navigate } from "react-router"
 import { AppLayout } from "@/components/layout/AppLayout"
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute"
+import { AccountPage } from "@/pages/AccountPage"
 import { AnnouncementsPage } from "@/pages/AnnouncementsPage"
-import { ConfigPage } from "@/pages/ConfigPage"
 import { DashboardPage } from "@/pages/DashboardPage"
+import { HelpPage } from "@/pages/HelpPage"
 import { LoginPage } from "@/pages/LoginPage"
+import { MaintenancePage } from "@/pages/MaintenancePage"
 import { ModulesPage } from "@/pages/ModulesPage"
+import { QuickAccessPage } from "@/pages/QuickAccessPage"
 import { VersionsPage } from "@/pages/VersionsPage"
 import { WelcomePage } from "@/pages/WelcomePage"
 
-export default function App() {
-  return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="modules" element={<ModulesPage />} />
-          <Route path="config" element={<ConfigPage />} />
-          <Route path="versions" element={<VersionsPage />} />
-          <Route path="announcements" element={<AnnouncementsPage />} />
-          <Route path="welcome" element={<WelcomePage />} />
-        </Route>
-      </Route>
-    </Routes>
-  )
-}
+export const router = createBrowserRouter([
+  { path: "/login", element: <LoginPage /> },
+  {
+    element: <ProtectedRoute />,
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <DashboardPage /> },
+          { path: "modules", element: <ModulesPage /> },
+          { path: "quick-access", element: <QuickAccessPage /> },
+          { path: "announcements", element: <AnnouncementsPage /> },
+          { path: "welcome", element: <WelcomePage /> },
+          { path: "versions", element: <VersionsPage /> },
+          { path: "maintenance", element: <MaintenancePage /> },
+          { path: "help", element: <HelpPage /> },
+          { path: "account", element: <AccountPage /> },
+          { path: "config", element: <Navigate to="/maintenance" replace /> },
+          { path: "*", element: <Navigate to="/" replace /> },
+        ],
+      },
+    ],
+  },
+])

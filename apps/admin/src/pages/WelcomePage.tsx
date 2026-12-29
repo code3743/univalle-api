@@ -1,126 +1,119 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { WelcomePreview } from "@/components/preview/AppPreviews"
+import { Field, FormSection, SwitchField } from "@/components/shared/Form"
+import { PageHeader } from "@/components/shared/PageHeader"
+import { SaveBar } from "@/components/shared/SaveBar"
+import { ErrorState, LoadingState } from "@/components/shared/States"
+import { StatusBadge } from "@/components/shared/StatusBadge"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { api, getApiErrorMessage } from "@/lib/api"
+import { formatDateTime, isHttpUrl } from "@/lib/format"
 import type { WelcomeBanner } from "@/lib/types"
+import { useResource } from "@/lib/use-resource"
 
-const emptyForm = {
-  enabled: false,
-  title: "",
-  description: "",
-  imageUrl: "",
-  linkUrl: "",
-}
+const toForm = (banner: WelcomeBanner) => ({
+  enabled: banner.enabled,
+  title: banner.title,
+  description: banner.description,
+  imageUrl: banner.imageUrl ?? "",
+  linkUrl: banner.linkUrl ?? "",
+})
 
 export function WelcomePage() {
-  const [values, setValues] = useState(emptyForm)
-  const [isLoading, setIsLoading] = useState(true)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { data, setData, error, reload } = useResource<WelcomeBanner>("/admin/welcome")
+  const [draft, setDraft] = useState<ReturnType<typeof toForm> | null>(null)
+  const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    api
-      .get<WelcomeBanner>("/admin/welcome")
-      .then((res) =>
-        setValues({
-          enabled: res.data.enabled,
-          title: res.data.title,
-          description: res.data.description,
-          imageUrl: res.data.imageUrl ?? "",
-          linkUrl: res.data.linkUrl ?? "",
-        }),
-      )
-      .catch((error) => toast.error(getApiErrorMessage(error, "No se pudo cargar la bienvenida")))
-      .finally(() => setIsLoading(false))
-  }, [])
+  const header = (
+    <PageHeader
+      title="Bienvenida"
+      description="Diálogo que aparece en el inicio de la app."
+      actions={data && <StatusBadge tone={data.enabled ? "success" : "neutral"}>{data.enabled ? "Publicado" : "Oculto"}</StatusBadge>}
+    />
+  )
+  if (!data) {
+    return (
+      <>
+        {header}
+        {error ? <ErrorState message={error} onRetry={reload} /> : <LoadingState />}
+      </>
+    )
+  }
 
-  async function handleSubmit(event: FormEvent) {
+  const saved = toForm(data)
+  const values = draft ?? saved
+  const dirty = JSON.stringify(values) !== JSON.stringify(saved)
+  const set = (patch: Partial<typeof values>) => setDraft({ ...values, ...patch })
+  const errors = {
+    title: values.enabled && !values.title.trim() ? "Un banner publicado necesita título" : null,
+    imageUrl: values.imageUrl && !isHttpUrl(values.imageUrl) ? "Debe ser una URL http o https" : null,
+    linkUrl: values.linkUrl && !URL.canParse(values.linkUrl) ? "Escribe una URL completa" : null,
+  }
+
+  async function publish(event: FormEvent) {
     event.preventDefault()
-    setIsSubmitting(true)
+    if (Object.values(errors).some(Boolean)) {
+      toast.error("Revisa los campos marcados")
+      return
+    }
+    setSaving(true)
     try {
-      await api.patch("/admin/welcome", {
+      const res = await api.patch<WelcomeBanner>("/admin/welcome", {
         ...values,
         imageUrl: values.imageUrl || null,
         linkUrl: values.linkUrl || null,
       })
-      toast.success("Bienvenida actualizada")
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudo guardar la bienvenida"))
+      setData(res.data)
+      setDraft(null)
+      toast.success("Banner publicado")
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo guardar el banner"))
     } finally {
-      setIsSubmitting(false)
+      setSaving(false)
     }
   }
 
   return (
-    <div className="grid gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Bienvenida</h1>
-        <p className="text-muted-foreground">Banner mostrado al abrir la app.</p>
+    <>
+      {header}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <form id="welcome" noValidate onSubmit={publish} className="grid gap-4">
+          <div className="grid gap-4 rounded-xl border bg-card p-5">
+            <SwitchField
+              label="Mostrar el banner"
+              hint="Cada usuario lo ve una vez; vuelve a aparecer si cambias título, descripción o imagen"
+              checked={values.enabled}
+              onCheckedChange={(enabled) => set({ enabled })}
+            />
+            <FormSection title="Contenido">
+              <Field label="Título" error={errors.title}>
+                {(p) => <Input {...p} value={values.title} onChange={(e) => set({ title: e.target.value })} />}
+              </Field>
+              <Field label="Descripción">
+                {(p) => <Textarea {...p} className="min-h-28" value={values.description} onChange={(e) => set({ description: e.target.value })} />}
+              </Field>
+            </FormSection>
+            <FormSection title="Imagen y enlace" description="Ambos son opcionales.">
+              <Field label="URL de imagen" hint="Ocupa todo el ancho del diálogo" error={errors.imageUrl}>
+                {(p) => <Input {...p} type="url" placeholder="https://…" value={values.imageUrl} onChange={(e) => set({ imageUrl: e.target.value.trim() })} />}
+              </Field>
+              <Field label="URL de destino" hint="Añade el botón «Ver más»" error={errors.linkUrl}>
+                {(p) => <Input {...p} type="url" placeholder="https://…" value={values.linkUrl} onChange={(e) => set({ linkUrl: e.target.value.trim() })} />}
+              </Field>
+            </FormSection>
+          </div>
+          {data.updatedAt && <p className="text-xs text-muted-foreground">Última publicación: {formatDateTime(data.updatedAt)}</p>}
+          <p className="text-xs text-muted-foreground">
+            Si hay una actualización opcional pendiente, la app muestra ese aviso en lugar del banner.
+          </p>
+          <SaveBar dirty={dirty} saving={saving} formId="welcome" label="Guardar y publicar" onDiscard={() => setDraft(null)} />
+        </form>
+        <aside className="lg:sticky lg:top-20">
+          <WelcomePreview {...values} />
+        </aside>
       </div>
-
-      <Card className="max-w-xl">
-        <CardHeader>
-          <CardTitle>Banner de bienvenida</CardTitle>
-          <CardDescription>Se muestra una sola vez por sesion cuando esta habilitado.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <p className="text-sm text-muted-foreground">Cargando...</p>
-          ) : (
-            <form className="grid gap-4" onSubmit={handleSubmit}>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="enabled"
-                  checked={values.enabled}
-                  onCheckedChange={(checked) => setValues((v) => ({ ...v, enabled: checked }))}
-                />
-                <Label htmlFor="enabled">Banner habilitado</Label>
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="title">Titulo</Label>
-                <Input
-                  id="title"
-                  value={values.title}
-                  onChange={(e) => setValues((v) => ({ ...v, title: e.target.value }))}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="description">Descripcion</Label>
-                <Textarea
-                  id="description"
-                  value={values.description}
-                  onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="imageUrl">URL de imagen</Label>
-                <Input
-                  id="imageUrl"
-                  type="url"
-                  value={values.imageUrl}
-                  onChange={(e) => setValues((v) => ({ ...v, imageUrl: e.target.value }))}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="linkUrl">URL de destino</Label>
-                <Input
-                  id="linkUrl"
-                  type="url"
-                  value={values.linkUrl}
-                  onChange={(e) => setValues((v) => ({ ...v, linkUrl: e.target.value }))}
-                />
-              </div>
-              <Button type="submit" className="w-fit" disabled={isSubmitting}>
-                {isSubmitting ? "Guardando..." : "Guardar"}
-              </Button>
-            </form>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    </>
   )
 }

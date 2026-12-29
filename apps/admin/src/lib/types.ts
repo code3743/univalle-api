@@ -18,11 +18,6 @@ export interface AppModule {
   sortOrder: number
 }
 
-export type ModuleFormValues = Omit<AppModule, "description" | "disabledMessage"> & {
-  description: string
-  disabledMessage: string
-}
-
 export interface AppConfig {
   id: number
   maintenanceEnabled: boolean
@@ -41,6 +36,7 @@ export interface PlatformVersion {
   minRequiredVersion: string
   storeUrl: string
   updateMessage: string | null
+  updatedAt: string
 }
 
 export interface Announcement {
@@ -62,4 +58,16 @@ export interface WelcomeBanner {
   imageUrl: string | null
   linkUrl: string | null
   updatedAt: string | null
+}
+
+export interface VersionHistoryEntry {
+  id: number
+  platform: Platform
+  enabled: boolean
+  latestVersion: string
+  minRequiredVersion: string
+  storeUrl: string
+  updateMessage: string
+  changedBy: string | null
+  createdAt: string
 }

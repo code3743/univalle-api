@@ -1,188 +1,153 @@
-import { useEffect, useState } from "react"
-import { Pencil, Plus, Trash2 } from "lucide-react"
+import { Megaphone, Plus } from "lucide-react"
+import { useState } from "react"
+import { useSearchParams } from "react-router"
 import { toast } from "sonner"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import {
-  AnnouncementFormDialog,
-  type AnnouncementFormSubmitValues,
-} from "@/components/announcements/AnnouncementFormDialog"
-import { Badge } from "@/components/ui/badge"
+import { AnnouncementCard } from "@/components/announcements/AnnouncementCard"
+import { AnnouncementFormDialog } from "@/components/announcements/AnnouncementFormDialog"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
+import { PageHeader } from "@/components/shared/PageHeader"
+import { SearchInput } from "@/components/shared/SearchInput"
+import { SegmentedControl } from "@/components/shared/SegmentedControl"
+import { SortableList } from "@/components/shared/SortableList"
+import { EmptyState, ErrorState, LoadingState } from "@/components/shared/States"
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { api, getApiErrorMessage } from "@/lib/api"
+import { normalizeText } from "@/lib/format"
 import type { Announcement } from "@/lib/types"
+import { useResource } from "@/lib/use-resource"
+
+type Filter = "all" | "active" | "inactive"
 
 export function AnnouncementsPage() {
-  const [announcements, setAnnouncements] = useState<Announcement[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [formOpen, setFormOpen] = useState(false)
-  const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null)
-  const [deletingAnnouncement, setDeletingAnnouncement] = useState<Announcement | null>(null)
+  const { data, setData, error, reload } = useResource<Announcement[]>("/admin/announcements")
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState("")
+  const [filter, setFilter] = useState<Filter>("all")
+  const [editing, setEditing] = useState<Announcement | null | undefined>(undefined)
+  const [deleting, setDeleting] = useState<Announcement | null>(null)
 
-  async function loadAnnouncements() {
-    setIsLoading(true)
+  const creating = params.get("new") === "1"
+  const formOpen = creating || editing !== undefined
+  const closeForm = () => {
+    setEditing(undefined)
+    if (creating) setParams({}, { replace: true })
+  }
+
+  async function toggle(announcement: Announcement, active: boolean) {
     try {
-      const res = await api.get<Announcement[]>("/admin/announcements")
-      setAnnouncements(res.data)
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudieron cargar los anuncios"))
-    } finally {
-      setIsLoading(false)
+      await api.patch(`/admin/announcements/${announcement.id}`, { active })
+      toast.success(active ? "Anuncio activado" : "Anuncio desactivado")
+      await reload()
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo cambiar el estado"))
     }
   }
 
-  useEffect(() => {
-    loadAnnouncements()
-  }, [])
-
-  function openCreate() {
-    setEditingAnnouncement(null)
-    setFormOpen(true)
-  }
-
-  function openEdit(announcement: Announcement) {
-    setEditingAnnouncement(announcement)
-    setFormOpen(true)
-  }
-
-  async function handleSubmit(values: AnnouncementFormSubmitValues) {
-    const payload = { ...values, imageUrl: values.imageUrl || undefined }
+  async function reorder(next: Announcement[]) {
+    setData(next)
     try {
-      if (editingAnnouncement) {
-        await api.patch(`/admin/announcements/${editingAnnouncement.id}`, payload)
-        toast.success("Anuncio actualizado")
-      } else {
-        await api.post("/admin/announcements", payload)
-        toast.success("Anuncio creado")
-      }
-      await loadAnnouncements()
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudo guardar el anuncio"))
-      throw error
+      const res = await api.put<Announcement[]>("/admin/announcements/order", { ids: next.map((a) => a.id) })
+      setData(res.data)
+      toast.success("Orden publicado")
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo guardar el orden"))
+      await reload()
     }
   }
 
-  async function handleDelete() {
-    if (!deletingAnnouncement) return
+  async function remove() {
+    if (!deleting) return
     try {
-      await api.delete(`/admin/announcements/${deletingAnnouncement.id}`)
+      await api.delete(`/admin/announcements/${deleting.id}`)
       toast.success("Anuncio eliminado")
-      setDeletingAnnouncement(null)
-      await loadAnnouncements()
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudo eliminar el anuncio"))
+      await reload()
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo eliminar el anuncio"))
+      return false
     }
   }
+
+  const query = normalizeText(search)
+  const filtered = (data ?? []).filter(
+    (a) =>
+      (filter === "all" || a.active === (filter === "active")) &&
+      normalizeText(`${a.title} ${a.description}`).includes(query),
+  )
+  const isFiltered = Boolean(query) || filter !== "all"
+  const activeCount = data?.filter((a) => a.active).length ?? 0
 
   return (
-    <div className="grid gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Anuncios</h1>
-          <p className="text-muted-foreground">Comunicados mostrados a los usuarios de la app.</p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus />
-          Nuevo anuncio
-        </Button>
-      </div>
-
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Titulo</TableHead>
-              <TableHead>Descripcion</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Orden</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  Cargando...
-                </TableCell>
-              </TableRow>
-            )}
-            {!isLoading && announcements.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
-                  No hay anuncios registrados.
-                </TableCell>
-              </TableRow>
-            )}
-            {announcements.map((announcement) => (
-              <TableRow key={announcement.id}>
-                <TableCell className="font-medium">{announcement.title}</TableCell>
-                <TableCell className="max-w-sm truncate text-muted-foreground">
-                  {announcement.description}
-                </TableCell>
-                <TableCell>
-                  <Badge variant={announcement.active ? "default" : "secondary"}>
-                    {announcement.active ? "Activo" : "Inactivo"}
-                  </Badge>
-                </TableCell>
-                <TableCell>{announcement.sortOrder}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" onClick={() => openEdit(announcement)}>
-                    <Pencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setDeletingAnnouncement(announcement)}
-                  >
-                    <Trash2 />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <AnnouncementFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        announcement={editingAnnouncement}
-        onSubmit={handleSubmit}
+    <>
+      <PageHeader
+        title="Anuncios"
+        description="Comunicados propios. La app muestra los activos en este orden; arrastra para cambiarlo."
+        actions={
+          <Button onClick={() => setEditing(null)} disabled={!data}>
+            <Plus />
+            Nuevo anuncio
+          </Button>
+        }
       />
 
-      <AlertDialog
-        open={Boolean(deletingAnnouncement)}
-        onOpenChange={(open) => !open && setDeletingAnnouncement(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar anuncio</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta accion eliminara el anuncio "{deletingAnnouncement?.title}" de forma permanente.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Eliminar</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SearchInput label="Buscar anuncio" value={search} onChange={setSearch} />
+        <SegmentedControl
+          label="Filtrar por estado"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: `Todos (${data?.length ?? 0})` },
+            { value: "active", label: `Activos (${activeCount})` },
+            { value: "inactive", label: `Inactivos (${(data?.length ?? 0) - activeCount})` },
+          ]}
+        />
+      </div>
+
+      {error && !data ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !data ? (
+        <LoadingState />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={Megaphone}
+          title={isFiltered ? "Sin resultados" : "Aún no hay anuncios"}
+          description={isFiltered ? "Prueba con otra búsqueda o filtro." : "Publica el primer comunicado para tus usuarios."}
+        />
+      ) : (
+        <>
+          {isFiltered && <p className="text-xs text-muted-foreground">Quita la búsqueda y los filtros para reordenar.</p>}
+          <SortableList
+            items={filtered}
+            getId={(a) => a.id}
+            getLabel={(a) => a.title}
+            disabled={isFiltered}
+            onReorder={reorder}
+            renderItem={(announcement, handle) => (
+              <AnnouncementCard
+                announcement={announcement}
+                handle={handle}
+                position={data.indexOf(announcement) + 1}
+                onToggle={(active) => toggle(announcement, active)}
+                onEdit={() => setEditing(announcement)}
+                onDelete={() => setDeleting(announcement)}
+              />
+            )}
+          />
+        </>
+      )}
+
+      {formOpen && data && (
+        <AnnouncementFormDialog announcement={editing ?? null} announcements={data} onClose={closeForm} onSaved={reload} />
+      )}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title="¿Eliminar anuncio?"
+        description={`«${deleting?.title}» se borrará de forma permanente. Para ocultarlo temporalmente, desactívalo.`}
+        confirmLabel="Eliminar"
+        destructive
+        onConfirm={remove}
+      />
+    </>
   )
 }

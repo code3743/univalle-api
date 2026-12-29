@@ -1,6 +1,7 @@
-import { Blocks, LayoutDashboard, LogOut, Megaphone, Settings, Sparkles, Tags } from "lucide-react"
-import { NavLink } from "react-router"
+import { LogOut } from "lucide-react"
+import { Link, useLocation } from "react-router"
 import univalleLogo from "@/assets/univalle-logo.svg"
+import { NAV_GROUPS } from "@/components/layout/navigation"
 import {
   Sidebar,
   SidebarContent,
@@ -12,61 +13,65 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { useAuth } from "@/lib/auth"
 
-const navItems = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/modules", label: "Modulos", icon: Blocks },
-  { to: "/config", label: "Configuracion", icon: Settings },
-  { to: "/versions", label: "Versiones", icon: Tags },
-  { to: "/announcements", label: "Anuncios", icon: Megaphone },
-  { to: "/welcome", label: "Bienvenida", icon: Sparkles },
-]
-
 export function AppSidebar() {
   const { admin, logout } = useAuth()
+  const { pathname } = useLocation()
+  const { setOpenMobile } = useSidebar()
 
   return (
-    <Sidebar>
-      <SidebarHeader className="flex-row items-center gap-2 px-4 py-3">
-        <img src={univalleLogo} alt="" className="size-6" />
-        <span className="text-sm font-semibold">Univalle Admin</span>
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <div className="flex h-9 items-center gap-2.5 px-1.5 group-data-[collapsible=icon]:px-0.5">
+          <img src={univalleLogo} alt="" className="size-7 shrink-0" />
+          <div className="leading-tight group-data-[collapsible=icon]:hidden">
+            <p className="text-sm font-semibold text-foreground">Univalle App</p>
+            <p className="text-xs text-muted-foreground">Panel de control</p>
+          </div>
+        </div>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Plataforma</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton
-                    render={
-                      <NavLink
-                        to={item.to}
-                        end={item.end}
-                        className={({ isActive }) =>
-                          isActive ? "font-medium text-sidebar-accent-foreground" : undefined
-                        }
-                      />
-                    }
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {NAV_GROUPS.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.to}>
+                    <SidebarMenuButton
+                      isActive={pathname === item.to}
+                      tooltip={item.label}
+                      className="data-active:[&>svg]:text-brand"
+                      render={<Link to={item.to} onClick={() => setOpenMobile(false)} />}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
-      <SidebarFooter className="gap-2 px-2 py-3">
-        <span className="truncate px-2 text-xs text-muted-foreground">{admin?.email}</span>
-        <SidebarMenuButton onClick={logout}>
-          <LogOut />
-          <span>Cerrar sesion</span>
-        </SidebarMenuButton>
+      <SidebarFooter>
+        <span className="truncate px-2 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+          {admin?.email}
+        </span>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={logout} tooltip="Cerrar sesión">
+              <LogOut />
+              <span>Cerrar sesión</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   )
 }

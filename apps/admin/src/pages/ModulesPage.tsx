@@ -1,200 +1,169 @@
-import { useEffect, useState } from "react"
+import { Plus } from "lucide-react"
+import { useState } from "react"
+import { useSearchParams } from "react-router"
 import { toast } from "sonner"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { Badge } from "@/components/ui/badge"
+import { BlockModuleDialog } from "@/components/modules/BlockModuleDialog"
+import { ModuleCard } from "@/components/modules/ModuleCard"
+import { ModuleFormDialog } from "@/components/modules/ModuleFormDialog"
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
+import { PageHeader } from "@/components/shared/PageHeader"
+import { SearchInput } from "@/components/shared/SearchInput"
+import { SegmentedControl } from "@/components/shared/SegmentedControl"
+import { SortableList } from "@/components/shared/SortableList"
+import { EmptyState, ErrorState, LoadingState } from "@/components/shared/States"
 import { Button } from "@/components/ui/button"
-import {
-  ModuleFormDialog,
-  type ModuleFormSubmitValues,
-} from "@/components/modules/ModuleFormDialog"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { api, getApiErrorMessage } from "@/lib/api"
+import { normalizeText } from "@/lib/format"
+import { isHidden, quickAccessModules } from "@/lib/modules"
 import type { AppModule } from "@/lib/types"
-import { Pencil, Plus, Trash2 } from "lucide-react"
+import { useResource } from "@/lib/use-resource"
+
+type Filter = "all" | "blocked" | "hidden"
 
 export function ModulesPage() {
-  const [modules, setModules] = useState<AppModule[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [formOpen, setFormOpen] = useState(false)
-  const [editingModule, setEditingModule] = useState<AppModule | null>(null)
-  const [deletingModule, setDeletingModule] = useState<AppModule | null>(null)
+  const { data: modules, setData, error, reload } = useResource<AppModule[]>("/admin/modules")
+  const [params, setParams] = useSearchParams()
+  const [search, setSearch] = useState("")
+  const [filter, setFilter] = useState<Filter>("all")
+  const [editing, setEditing] = useState<AppModule | null | undefined>(undefined)
+  const [blocking, setBlocking] = useState<AppModule | null>(null)
+  const [deleting, setDeleting] = useState<AppModule | null>(null)
 
-  async function loadModules() {
-    setIsLoading(true)
+  const creating = params.get("new") === "1"
+  const formOpen = creating || editing !== undefined
+  const closeForm = () => {
+    setEditing(undefined)
+    if (creating) setParams({}, { replace: true })
+  }
+
+  async function update(module: AppModule, patch: Partial<AppModule>, message: string) {
     try {
-      const res = await api.get<AppModule[]>("/admin/modules")
-      setModules(res.data)
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudieron cargar los modulos"))
-    } finally {
-      setIsLoading(false)
+      await api.patch(`/admin/modules/${encodeURIComponent(module.key)}`, patch)
+      toast.success(message)
+      await reload()
+      return true
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo actualizar el módulo"))
+      return false
     }
   }
 
-  useEffect(() => {
-    loadModules()
-  }, [])
-
-  function openCreate() {
-    setEditingModule(null)
-    setFormOpen(true)
-  }
-
-  function openEdit(module: AppModule) {
-    setEditingModule(module)
-    setFormOpen(true)
-  }
-
-  async function handleSubmit(values: ModuleFormSubmitValues) {
+  async function reorder(next: AppModule[]) {
+    setData(next)
     try {
-      if (editingModule) {
-        const { key: _key, ...patch } = values
-        await api.patch(`/admin/modules/${editingModule.key}`, patch)
-        toast.success("Modulo actualizado")
-      } else {
-        await api.post("/admin/modules", values)
-        toast.success("Modulo creado")
-      }
-      await loadModules()
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudo guardar el modulo"))
-      throw error
+      const res = await api.put<AppModule[]>("/admin/modules/order", { keys: next.map((m) => m.key) })
+      setData(res.data)
+      toast.success("Orden publicado")
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo guardar el orden"))
+      await reload()
     }
   }
 
-  async function handleDelete() {
-    if (!deletingModule) return
+  async function remove() {
+    if (!deleting) return
     try {
-      await api.delete(`/admin/modules/${deletingModule.key}`)
-      toast.success("Modulo eliminado")
-      setDeletingModule(null)
-      await loadModules()
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "No se pudo eliminar el modulo"))
+      await api.delete(`/admin/modules/${encodeURIComponent(deleting.key)}`)
+      toast.success("Módulo eliminado")
+      await reload()
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "No se pudo eliminar el módulo"))
+      return false
     }
   }
+
+  const query = normalizeText(search)
+  const filtered = (modules ?? []).filter(
+    (m) =>
+      (filter === "all" || (filter === "blocked" ? m.disabled : isHidden(m))) &&
+      normalizeText(`${m.label} ${m.key} ${m.route}`).includes(query),
+  )
+  const isFiltered = Boolean(query) || filter !== "all"
+  const quickKeys = quickAccessModules(modules ?? []).map((m) => m.key)
 
   return (
-    <div className="grid gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Modulos</h1>
-          <p className="text-muted-foreground">Modulos disponibles en la app movil.</p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus />
-          Nuevo modulo
-        </Button>
-      </div>
-
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Color</TableHead>
-              <TableHead>Key</TableHead>
-              <TableHead>Etiqueta</TableHead>
-              <TableHead>Ruta</TableHead>
-              <TableHead>Plataformas</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead>Orden</TableHead>
-              <TableHead>Acceso rapido</TableHead>
-              <TableHead className="text-right">Acciones</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  Cargando...
-                </TableCell>
-              </TableRow>
-            )}
-            {!isLoading && modules.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={9} className="text-center text-muted-foreground">
-                  No hay modulos registrados.
-                </TableCell>
-              </TableRow>
-            )}
-            {modules.map((module) => (
-              <TableRow key={module.key}>
-                <TableCell>
-                  <span
-                    className="inline-block size-5 rounded-full border"
-                    style={{ backgroundColor: module.color }}
-                    title={module.color}
-                  />
-                </TableCell>
-                <TableCell className="font-mono text-xs">{module.key}</TableCell>
-                <TableCell>{module.label}</TableCell>
-                <TableCell className="text-muted-foreground">{module.route}</TableCell>
-                <TableCell className="space-x-1">
-                  {module.enabledIos && <Badge variant="secondary">iOS</Badge>}
-                  {module.enabledAndroid && <Badge variant="secondary">Android</Badge>}
-                </TableCell>
-                <TableCell>
-                  {module.disabled ? (
-                    <Badge variant="destructive" title={module.disabledMessage ?? undefined}>
-                      Deshabilitado
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary">Activo</Badge>
-                  )}
-                </TableCell>
-                <TableCell>{module.sortOrder}</TableCell>
-                <TableCell>{module.quickAccessOrder ?? "-"}</TableCell>
-                <TableCell className="text-right">
-                  <Button variant="ghost" size="icon" onClick={() => openEdit(module)}>
-                    <Pencil />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => setDeletingModule(module)}>
-                    <Trash2 />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <ModuleFormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        module={editingModule}
-        onSubmit={handleSubmit}
+    <>
+      <PageHeader
+        title="Módulos"
+        description="Secciones de la app. Arrastra para cambiar su orden general; los accesos rápidos tienen su propio orden."
+        actions={
+          <Button onClick={() => setEditing(null)} disabled={!modules}>
+            <Plus />
+            Nuevo módulo
+          </Button>
+        }
       />
 
-      <AlertDialog open={Boolean(deletingModule)} onOpenChange={(open) => !open && setDeletingModule(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Eliminar modulo</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta accion eliminara el modulo "{deletingModule?.key}" de forma permanente.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete}>Eliminar</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SearchInput label="Buscar módulo" value={search} onChange={setSearch} />
+        <SegmentedControl
+          label="Filtrar por estado"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: "all", label: "Todos" },
+            { value: "blocked", label: "Bloqueados" },
+            { value: "hidden", label: "Ocultos" },
+          ]}
+        />
+      </div>
+
+      {error && !modules ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !modules ? (
+        <LoadingState rows={5} />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title={isFiltered ? "Sin resultados" : "Aún no hay módulos"}
+          description={isFiltered ? "Prueba con otra búsqueda o filtro." : "Crea el primer módulo de la app."}
+        />
+      ) : (
+        <>
+          {isFiltered && (
+            <p className="text-xs text-muted-foreground">Quita la búsqueda y los filtros para reordenar.</p>
+          )}
+          <SortableList
+            items={filtered}
+            getId={(m) => m.key}
+            getLabel={(m) => m.label}
+            disabled={isFiltered}
+            onReorder={reorder}
+            renderItem={(module, handle) => (
+              <ModuleCard
+                module={module}
+                handle={handle}
+                quickPosition={quickKeys.includes(module.key) ? quickKeys.indexOf(module.key) + 1 : null}
+                onToggle={(patch) => update(module, patch, `«${module.label}» actualizado`)}
+                onBlock={() => setBlocking(module)}
+                onEdit={() => setEditing(module)}
+                onDelete={() => setDeleting(module)}
+              />
+            )}
+          />
+        </>
+      )}
+
+      {formOpen && modules && (
+        <ModuleFormDialog module={editing ?? null} modules={modules} onClose={closeForm} onSaved={reload} />
+      )}
+      {blocking && (
+        <BlockModuleDialog
+          module={blocking}
+          onClose={() => setBlocking(null)}
+          onBlock={(message) =>
+            update(blocking, { disabled: true, disabledMessage: message }, "Módulo bloqueado")
+          }
+        />
+      )}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        onOpenChange={(open) => !open && setDeleting(null)}
+        title={`¿Eliminar «${deleting?.label}»?`}
+        description="Desaparecerá de la app de forma permanente. Si es algo temporal, mejor bloquéalo u ocúltalo."
+        confirmLabel="Eliminar módulo"
+        destructive
+        onConfirm={remove}
+      />
+    </>
   )
 }

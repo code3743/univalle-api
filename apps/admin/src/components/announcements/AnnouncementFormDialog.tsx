@@ -1,4 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { toast } from "sonner"
+import { AnnouncementPreview } from "@/components/preview/AppPreviews"
+import { Field, SwitchField } from "@/components/shared/Form"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -9,139 +12,105 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
+import { api, getApiErrorMessage } from "@/lib/api"
+import { isHttpUrl } from "@/lib/format"
 import type { Announcement } from "@/lib/types"
 
-export interface AnnouncementFormSubmitValues {
-  title: string
-  description: string
-  imageUrl: string
-  active: boolean
-  sortOrder: number
-}
-
 interface AnnouncementFormDialogProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  onClose: () => void
+  /** null creates a new announcement. */
   announcement: Announcement | null
-  onSubmit: (values: AnnouncementFormSubmitValues) => Promise<void>
+  announcements: Announcement[]
+  onSaved: () => Promise<void>
 }
 
-const emptyForm: AnnouncementFormSubmitValues = {
-  title: "",
-  description: "",
-  imageUrl: "",
-  active: true,
-  sortOrder: 0,
-}
+/** Mounted only while open, so its state starts fresh each time. */
+export function AnnouncementFormDialog({ onClose, announcement, announcements, onSaved }: AnnouncementFormDialogProps) {
+  const [values, setValues] = useState({
+    title: announcement?.title ?? "",
+    description: announcement?.description ?? "",
+    imageUrl: announcement?.imageUrl ?? "",
+    active: announcement?.active ?? true,
+  })
+  const [submitted, setSubmitted] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const set = (patch: Partial<typeof values>) => setValues((v) => ({ ...v, ...patch }))
 
-export function AnnouncementFormDialog({
-  open,
-  onOpenChange,
-  announcement,
-  onSubmit,
-}: AnnouncementFormDialogProps) {
-  const [values, setValues] = useState<AnnouncementFormSubmitValues>(emptyForm)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const isEditing = Boolean(announcement)
-
-  useEffect(() => {
-    if (open) {
-      setValues(
-        announcement
-          ? {
-              title: announcement.title,
-              description: announcement.description,
-              imageUrl: announcement.imageUrl ?? "",
-              active: announcement.active,
-              sortOrder: announcement.sortOrder,
-            }
-          : emptyForm,
-      )
-    }
-  }, [open, announcement])
+  const errors = {
+    title: !values.title.trim(),
+    description: !values.description.trim(),
+    imageUrl: values.imageUrl !== "" && !isHttpUrl(values.imageUrl),
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setIsSubmitting(true)
+    setSubmitted(true)
+    if (Object.values(errors).some(Boolean)) return
+
+    const body = { ...values, imageUrl: values.imageUrl || null }
+    setSaving(true)
     try {
-      await onSubmit(values)
-      onOpenChange(false)
+      if (announcement) {
+        await api.patch(`/admin/announcements/${announcement.id}`, body)
+        toast.success("Anuncio actualizado")
+      } else {
+        // New announcements go first, so they're the first thing users read.
+        const sortOrder = Math.min(1, ...announcements.map((a) => a.sortOrder)) - 1
+        await api.post("/admin/announcements", { ...body, sortOrder })
+        toast.success("Anuncio creado")
+      }
+      await onSaved()
+      onClose()
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "No se pudo guardar el anuncio"))
     } finally {
-      setIsSubmitting(false)
+      setSaving(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <form onSubmit={handleSubmit}>
+    <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
+      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
+        <form noValidate onSubmit={handleSubmit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>{isEditing ? "Editar anuncio" : "Nuevo anuncio"}</DialogTitle>
-            <DialogDescription>
-              {isEditing
-                ? "Actualiza los datos del anuncio."
-                : "Completa los datos para crear un nuevo anuncio."}
-            </DialogDescription>
+            <DialogTitle>{announcement ? "Editar anuncio" : "Nuevo anuncio"}</DialogTitle>
+            <DialogDescription>Los anuncios activos se publican al guardar.</DialogDescription>
           </DialogHeader>
-
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="title">Titulo</Label>
-              <Input
-                id="title"
-                required
-                value={values.title}
-                onChange={(e) => setValues((v) => ({ ...v, title: e.target.value }))}
+          <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_260px]">
+            <div className="grid content-start gap-4">
+              <Field label="Título" error={submitted && errors.title ? "Escribe un título" : null}>
+                {(p) => <Input {...p} value={values.title} onChange={(e) => set({ title: e.target.value })} />}
+              </Field>
+              <Field
+                label="Contenido"
+                hint={`${values.description.length} caracteres`}
+                error={submitted && errors.description ? "Escribe el contenido" : null}
+              >
+                {(p) => (
+                  <Textarea {...p} className="min-h-40" value={values.description} onChange={(e) => set({ description: e.target.value })} />
+                )}
+              </Field>
+              <Field
+                label="URL de imagen (opcional)"
+                hint="Déjala vacía para publicar solo texto"
+                error={errors.imageUrl ? "Debe ser una URL http o https" : null}
+              >
+                {(p) => <Input {...p} type="url" placeholder="https://…" value={values.imageUrl} onChange={(e) => set({ imageUrl: e.target.value.trim() })} />}
+              </Field>
+              <SwitchField
+                label="Activo"
+                hint="Visible para los usuarios de la app"
+                checked={values.active}
+                onCheckedChange={(active) => set({ active })}
               />
             </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="description">Descripcion</Label>
-              <Textarea
-                id="description"
-                required
-                value={values.description}
-                onChange={(e) => setValues((v) => ({ ...v, description: e.target.value }))}
-              />
-            </div>
-
-            <div className="grid gap-2">
-              <Label htmlFor="imageUrl">URL de imagen</Label>
-              <Input
-                id="imageUrl"
-                type="url"
-                value={values.imageUrl}
-                onChange={(e) => setValues((v) => ({ ...v, imageUrl: e.target.value }))}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="sortOrder">Orden</Label>
-                <Input
-                  id="sortOrder"
-                  type="number"
-                  value={values.sortOrder}
-                  onChange={(e) => setValues((v) => ({ ...v, sortOrder: Number(e.target.value) }))}
-                />
-              </div>
-              <div className="flex items-center gap-2 pt-6">
-                <Switch
-                  id="active"
-                  checked={values.active}
-                  onCheckedChange={(checked) => setValues((v) => ({ ...v, active: checked }))}
-                />
-                <Label htmlFor="active">Activo</Label>
-              </div>
-            </div>
+            <AnnouncementPreview {...values} />
           </div>
-
           <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Guardando..." : "Guardar"}
+            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Guardando…" : announcement ? "Guardar cambios" : "Crear anuncio"}
             </Button>
           </DialogFooter>
         </form>

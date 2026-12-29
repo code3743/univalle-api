@@ -27,10 +27,21 @@ api.interceptors.response.use(
   },
 )
 
-export function getApiErrorMessage(error: unknown, fallback = "Ocurrio un error inesperado") {
-  if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { error?: string; message?: string } | undefined
-    return data?.error ?? data?.message ?? fallback
-  }
-  return fallback
+interface ApiErrorBody {
+  error?: string
+  message?: string
+  details?: { formErrors?: string[]; fieldErrors?: Record<string, string[]> }
+}
+
+export function getApiErrorMessage(error: unknown, fallback = "Ocurrió un error inesperado") {
+  if (!axios.isAxiosError(error)) return fallback
+  if (!error.response) return `${fallback}: no hay conexión con la API`
+
+  const data = error.response.data as ApiErrorBody | undefined
+  const fields = Object.entries(data?.details?.fieldErrors ?? {}).map(
+    ([field, messages]) => `${field}: ${messages.join(", ")}`,
+  )
+  const details = [...(data?.details?.formErrors ?? []), ...fields].join(" · ")
+  if (details) return `${fallback} — ${details}`
+  return data?.error ?? data?.message ?? fallback
 }
