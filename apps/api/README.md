@@ -82,8 +82,13 @@ Todos los endpoints están montados bajo `/api`.
 | PATCH / DELETE | `/admin/modules/:key` | Actualizar / eliminar un módulo |
 | GET / POST | `/admin/announcements` | Listar (todas) / crear novedades |
 | PATCH / DELETE | `/admin/announcements/:id` | Actualizar / eliminar una novedad |
+| POST | `/admin/uploads` | Subir una imagen (multipart, campo `file`, máx. 10 MB) |
 
 La documentación interactiva (Swagger UI) está disponible en `GET /api/docs` cuando `NODE_ENV !== "production"`.
+
+## Imágenes subidas
+
+`POST /admin/uploads` convierte la imagen a WebP (máx. 1600 px), la guarda en `UPLOAD_DIR` y se sirve en `/uploads/<archivo>`. Al reemplazarla o borrar su registro, el archivo se elimina si nada más lo usa; las subidas sin usar de más de 24 h se limpian en la siguiente subida.
 
 ## Scraping de noticias (deshabilitado)
 
@@ -109,6 +114,8 @@ Ver `.env.example`. Validadas al arrancar con Zod (`src/config/env.ts`); el proc
 | `JWT_SECRET` | Secreto para firmar tokens de admin (mínimo 32 caracteres) |
 | `JWT_EXPIRES_IN` | Expiración del token (default `12h`) |
 | `BCRYPT_ROUNDS` | Rondas de hashing para passwords (default `12`) |
+| `UPLOAD_DIR` | Carpeta de las imágenes subidas (default `uploads`) |
+| `PUBLIC_URL` | Origen público de la API para construir las URLs de imagen; si falta se usa el host de la petición |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Credenciales usadas por el seed para crear el admin inicial |
 
 ## Desarrollo local
@@ -162,7 +169,9 @@ Al arrancar el contenedor se corre `npx prisma migrate deploy` antes de levantar
 ```bash
 # desde la raíz del monorepo
 docker build -f apps/api/Dockerfile -t univalle-api .
-docker run --env-file apps/api/.env -p 3000:3000 univalle-api
+docker run --env-file apps/api/.env -p 3000:3000 -v univalle-uploads:/app/apps/api/uploads univalle-api
 ```
 
 En Coolify (o cualquier plataforma que permita elegir build context + ruta del Dockerfile): **Base Directory** = `/` (raíz del repo), **Dockerfile Location** = `apps/api/Dockerfile`.
+
+**Importante:** monta un volumen persistente en `/app/apps/api/uploads`; sin él las imágenes subidas se pierden en cada despliegue.

@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma.js";
+import { releaseImage } from "./uploads.service.js";
 
 export const DEFAULT_WELCOME = {
   enabled: false,
@@ -21,10 +22,13 @@ export async function getRawWelcome() {
   return banner ?? { id: 1, ...DEFAULT_WELCOME, updatedAt: null };
 }
 
-export function updateWelcome(patch: UpdateWelcomeInput) {
-  return prisma.welcomeBanner.upsert({
+export async function updateWelcome(patch: UpdateWelcomeInput) {
+  const previous = await prisma.welcomeBanner.findUnique({ where: { id: 1 } });
+  const banner = await prisma.welcomeBanner.upsert({
     where: { id: 1 },
     create: { id: 1, ...DEFAULT_WELCOME, ...patch },
     update: patch,
   });
+  if (previous && previous.imageUrl !== banner.imageUrl) await releaseImage(previous.imageUrl);
+  return banner;
 }

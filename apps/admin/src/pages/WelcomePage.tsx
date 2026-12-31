@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { WelcomePreview } from "@/components/preview/AppPreviews"
 import { Field, FormSection, SwitchField } from "@/components/shared/Form"
+import { ImageField } from "@/components/shared/ImageField"
 import { PageHeader } from "@/components/shared/PageHeader"
 import { SaveBar } from "@/components/shared/SaveBar"
 import { ErrorState, LoadingState } from "@/components/shared/States"
@@ -11,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { api, getApiErrorMessage } from "@/lib/api"
 import { formatDateTime, isHttpUrl } from "@/lib/format"
 import type { WelcomeBanner } from "@/lib/types"
+import { uploadImage, useObjectUrl } from "@/lib/upload"
 import { useResource } from "@/lib/use-resource"
 
 const toForm = (banner: WelcomeBanner) => ({
@@ -25,6 +27,8 @@ export function WelcomePage() {
   const { data, setData, error, reload } = useResource<WelcomeBanner>("/admin/welcome")
   const [draft, setDraft] = useState<ReturnType<typeof toForm> | null>(null)
   const [saving, setSaving] = useState(false)
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const filePreview = useObjectUrl(imageFile)
 
   const header = (
     <PageHeader
@@ -44,11 +48,11 @@ export function WelcomePage() {
 
   const saved = toForm(data)
   const values = draft ?? saved
-  const dirty = JSON.stringify(values) !== JSON.stringify(saved)
+  const dirty = imageFile !== null || JSON.stringify(values) !== JSON.stringify(saved)
   const set = (patch: Partial<typeof values>) => setDraft({ ...values, ...patch })
   const errors = {
     title: values.enabled && !values.title.trim() ? "Un banner publicado necesita título" : null,
-    imageUrl: values.imageUrl && !isHttpUrl(values.imageUrl) ? "Debe ser una URL http o https" : null,
+    imageUrl: !imageFile && values.imageUrl && !isHttpUrl(values.imageUrl) ? "Debe ser una URL http o https" : null,
     linkUrl: values.linkUrl && !URL.canParse(values.linkUrl) ? "Escribe una URL completa" : null,
   }
 
@@ -62,11 +66,12 @@ export function WelcomePage() {
     try {
       const res = await api.patch<WelcomeBanner>("/admin/welcome", {
         ...values,
-        imageUrl: values.imageUrl || null,
+        imageUrl: imageFile ? await uploadImage(imageFile) : values.imageUrl || null,
         linkUrl: values.linkUrl || null,
       })
       setData(res.data)
       setDraft(null)
+      setImageFile(null)
       toast.success("Banner publicado")
     } catch (err) {
       toast.error(getApiErrorMessage(err, "No se pudo guardar el banner"))
@@ -96,9 +101,15 @@ export function WelcomePage() {
               </Field>
             </FormSection>
             <FormSection title="Imagen y enlace" description="Ambos son opcionales.">
-              <Field label="URL de imagen" hint="Ocupa todo el ancho del diálogo" error={errors.imageUrl}>
-                {(p) => <Input {...p} type="url" placeholder="https://…" value={values.imageUrl} onChange={(e) => set({ imageUrl: e.target.value.trim() })} />}
-              </Field>
+              <ImageField
+                label="Imagen"
+                hint="Pega una URL o elige un archivo; ocupa todo el ancho del diálogo"
+                error={errors.imageUrl}
+                url={values.imageUrl}
+                file={imageFile}
+                onUrlChange={(imageUrl) => set({ imageUrl })}
+                onFileChange={setImageFile}
+              />
               <Field label="URL de destino" hint="Añade el botón «Ver más»" error={errors.linkUrl}>
                 {(p) => <Input {...p} type="url" placeholder="https://…" value={values.linkUrl} onChange={(e) => set({ linkUrl: e.target.value.trim() })} />}
               </Field>
@@ -108,10 +119,10 @@ export function WelcomePage() {
           <p className="text-xs text-muted-foreground">
             Si hay una actualización opcional pendiente, la app muestra ese aviso en lugar del banner.
           </p>
-          <SaveBar dirty={dirty} saving={saving} formId="welcome" label="Guardar y publicar" onDiscard={() => setDraft(null)} />
+          <SaveBar dirty={dirty} saving={saving} formId="welcome" label="Guardar y publicar" onDiscard={() => { setDraft(null); setImageFile(null) }} />
         </form>
         <aside className="lg:sticky lg:top-20">
-          <WelcomePreview {...values} />
+          <WelcomePreview {...values} imageUrl={filePreview ?? values.imageUrl} />
         </aside>
       </div>
     </>

@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import type { NextFunction, Request, Response } from "express";
+import multer from "multer";
 import { z, ZodError } from "zod";
 import { AppError } from "../utils/AppError.js";
 
@@ -15,6 +16,10 @@ export function errorHandler(
 ) {
   if (err instanceof ZodError) {
     return res.status(400).json({ error: "Validation error", details: z.flattenError(err) });
+  }
+
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ error: err.message });
   }
 
   if (err instanceof AppError) {

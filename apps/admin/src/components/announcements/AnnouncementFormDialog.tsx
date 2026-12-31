@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react"
 import { toast } from "sonner"
 import { AnnouncementPreview } from "@/components/preview/AppPreviews"
 import { Field, SwitchField } from "@/components/shared/Form"
+import { ImageField } from "@/components/shared/ImageField"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -16,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { api, getApiErrorMessage } from "@/lib/api"
 import { isHttpUrl } from "@/lib/format"
 import type { Announcement } from "@/lib/types"
+import { uploadImage, useObjectUrl } from "@/lib/upload"
 
 interface AnnouncementFormDialogProps {
   onClose: () => void
@@ -33,6 +35,8 @@ export function AnnouncementFormDialog({ onClose, announcement, announcements, o
     imageUrl: announcement?.imageUrl ?? "",
     active: announcement?.active ?? true,
   })
+  const [imageFile, setImageFile] = useState<File | null>(null)
+  const filePreview = useObjectUrl(imageFile)
   const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const set = (patch: Partial<typeof values>) => setValues((v) => ({ ...v, ...patch }))
@@ -40,7 +44,7 @@ export function AnnouncementFormDialog({ onClose, announcement, announcements, o
   const errors = {
     title: !values.title.trim(),
     description: !values.description.trim(),
-    imageUrl: values.imageUrl !== "" && !isHttpUrl(values.imageUrl),
+    imageUrl: !imageFile && values.imageUrl !== "" && !isHttpUrl(values.imageUrl),
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -48,9 +52,10 @@ export function AnnouncementFormDialog({ onClose, announcement, announcements, o
     setSubmitted(true)
     if (Object.values(errors).some(Boolean)) return
 
-    const body = { ...values, imageUrl: values.imageUrl || null }
     setSaving(true)
     try {
+      const imageUrl = imageFile ? await uploadImage(imageFile) : values.imageUrl || null
+      const body = { ...values, imageUrl }
       if (announcement) {
         await api.patch(`/admin/announcements/${announcement.id}`, body)
         toast.success("Anuncio actualizado")
@@ -91,13 +96,15 @@ export function AnnouncementFormDialog({ onClose, announcement, announcements, o
                   <Textarea {...p} className="min-h-40" value={values.description} onChange={(e) => set({ description: e.target.value })} />
                 )}
               </Field>
-              <Field
-                label="URL de imagen (opcional)"
-                hint="Déjala vacía para publicar solo texto"
+              <ImageField
+                label="Imagen (opcional)"
+                hint="Pega una URL o elige un archivo; vacío publica solo texto"
                 error={errors.imageUrl ? "Debe ser una URL http o https" : null}
-              >
-                {(p) => <Input {...p} type="url" placeholder="https://…" value={values.imageUrl} onChange={(e) => set({ imageUrl: e.target.value.trim() })} />}
-              </Field>
+                url={values.imageUrl}
+                file={imageFile}
+                onUrlChange={(imageUrl) => set({ imageUrl })}
+                onFileChange={setImageFile}
+              />
               <SwitchField
                 label="Activo"
                 hint="Visible para los usuarios de la app"
@@ -105,7 +112,7 @@ export function AnnouncementFormDialog({ onClose, announcement, announcements, o
                 onCheckedChange={(active) => set({ active })}
               />
             </div>
-            <AnnouncementPreview {...values} />
+            <AnnouncementPreview {...values} imageUrl={filePreview ?? values.imageUrl} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>Cancelar</Button>

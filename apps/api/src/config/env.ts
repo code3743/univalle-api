@@ -8,6 +8,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters"),
   JWT_EXPIRES_IN: z.string().default("12h"),
   BCRYPT_ROUNDS: z.coerce.number().default(12),
+  UPLOAD_DIR: z.string().default("uploads"),
+  PUBLIC_URL: z.union([z.url(), z.literal("")]).optional(),
   ADMIN_EMAIL: z.string().optional(),
   ADMIN_PASSWORD: z.string().optional(),
 });

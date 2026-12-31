@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js";
 import { AppError } from "../utils/AppError.js";
+import { releaseImage } from "./uploads.service.js";
 
 export interface CreateAnnouncementInput {
   title: string;
@@ -22,7 +23,9 @@ export function createAnnouncement(data: CreateAnnouncementInput) {
 export async function updateAnnouncement(id: number, patch: UpdateAnnouncementInput) {
   const exists = await prisma.announcement.findUnique({ where: { id } });
   if (!exists) throw new AppError(404, `Announcement ${id} not found`);
-  return prisma.announcement.update({ where: { id }, data: patch });
+  const updated = await prisma.announcement.update({ where: { id }, data: patch });
+  if (exists.imageUrl !== updated.imageUrl) await releaseImage(exists.imageUrl);
+  return updated;
 }
 
 /** Rewrites sortOrder for every announcement; `ids` must list each one once. */
@@ -43,6 +46,7 @@ export async function deleteAnnouncement(id: number) {
   const exists = await prisma.announcement.findUnique({ where: { id } });
   if (!exists) throw new AppError(404, `Announcement ${id} not found`);
   await prisma.announcement.delete({ where: { id } });
+  await releaseImage(exists.imageUrl);
 }
 
 export async function listAnnouncements(page: number, limit: number) {
