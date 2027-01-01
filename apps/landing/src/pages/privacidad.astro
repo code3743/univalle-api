@@ -1,6 +1,5 @@
 ---
 import DocLayout from "../layouts/DocLayout.astro";
-import Field from "../components/Field.astro";
 import { legal, site } from "../config/site";
 
 const toc = [
@@ -41,8 +40,7 @@ const toc = [
   <h2 id="responsable">Responsable del tratamiento</h2>
   <ul>
     <li><strong>Nombre:</strong> {legal.controllerName}, responsable del proyecto Univalle App.</li>
-    <li><strong>Identificación:</strong> <Field value={legal.controllerId} label="número de identificación" /></li>
-    <li><strong>Domicilio:</strong> <Field value={legal.controllerAddress} label="ciudad y dirección de notificación" /></li>
+    <li><strong>Domicilio y dirección de notificación:</strong> {legal.controllerAddress}</li>
     <li><strong>Correo:</strong> <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>
   </ul>
   <p>
@@ -112,7 +110,7 @@ const toc = [
     <li>La copia de seguridad automática de Android está desactivada para la app.</li>
     <li>El tráfico en texto plano está desactivado y las direcciones de la universidad y de U-Planner usan HTTPS.</li>
     <li>Los datos del teléfono se conservan hasta que cierres sesión (credenciales y foto) o desinstales la app (todo).</li>
-    <li>El backend del proyecto no guarda datos de estudiantes. Como cualquier servidor, él o su infraestructura pueden registrar datos técnicos (IP, ruta, fecha). Alojamiento: <Field value={legal.serverHosting} label="proveedor y país del servidor" />. Conservación de registros: <Field value={legal.logRetention} label="plazo de retención" />.</li>
+    <li>El backend del proyecto, alojado en un servidor de {legal.serverHosting}, no guarda datos de estudiantes en su base de datos. Por cada petición escribe en su consola datos técnicos (método, ruta, código de respuesta y duración), sin dirección IP, que solo se usan para diagnosticar fallos y no se archivan aparte. La infraestructura del proveedor puede registrar otros datos técnicos, como la IP.</li>
   </ul>
   <p>Ninguna medida de seguridad es infalible y no garantizamos que el riesgo sea nulo.</p>
 

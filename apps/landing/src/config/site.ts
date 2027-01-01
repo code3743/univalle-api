@@ -28,26 +28,13 @@ export const site = {
   },
 } as const;
 
-/**
- * Legal data that is not documented in any repository. A `null` value renders
- * as a highlighted "Por completar" marker on the legal pages.
- */
-export const legal: {
-  updatedAt: string;
-  updatedAtIso: string;
-  controllerName: string;
-  controllerId: string | null;
-  controllerAddress: string | null;
-  serverHosting: string | null;
-  logRetention: string | null;
-} = {
-  updatedAt: "28 de diciembre de 2026",
-  updatedAtIso: "2026-12-28",
+/** Legal data shown on the legal pages. */
+export const legal = {
+  updatedAt: "1 de enero de 2027",
+  updatedAtIso: "2027-01-01",
   controllerName: "Jota E. López",
-  controllerId: null,
-  controllerAddress: null,
-  serverHosting: null,
-  logRetention: null,
+  controllerAddress: "Tuluá, Valle del Cauca, Colombia",
+  serverHosting: "DigitalOcean",
 };
 
 export const nav = [
